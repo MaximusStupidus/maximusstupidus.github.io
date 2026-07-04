@@ -214,17 +214,7 @@
   <span class="visits" hidden><span class="visits-count"></span> visits</span>
 </footer>
 
-<script>
-fetch('https://ojas-visit-counter.ojas-lucifer.workers.dev/')
-  .then(function (r) { return r.json(); })
-  .then(function (d) {
-    var el = document.querySelector('.visits');
-    if (!el) return;
-    el.querySelector('.visits-count').textContent = d.count;
-    el.hidden = false;
-  })
-  .catch(function () {});
-</script>
+<script src="/counter.js?v=1" defer></script>
 
 </body>
 </html>

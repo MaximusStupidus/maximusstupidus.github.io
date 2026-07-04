@@ -1,11 +1,12 @@
 /*
  * Visit counter — Cloudflare Worker.
  *
- * Increments a single value in a KV namespace (bound as COUNTER) and
- * returns it as JSON:  { "count": 1234 }
+ * Tracks a total visit count plus a per-country breakdown (from Cloudflare's
+ * request.cf.country) in a KV namespace (bound as COUNTER), returning:
+ *   { "count": 1234, "countries": { "IN": 900, "US": 300, ... } }
  *
- *   GET /          increment, then return the new count
- *   GET /?peek=1   return the current count WITHOUT incrementing
+ *   GET /          increment (total + visitor's country), then return
+ *   GET /?peek=1   return current values WITHOUT incrementing
  *
  * CORS is locked to the site origin(s) listed in ALLOW_ORIGINS.
  *
@@ -38,12 +39,22 @@ export default {
     const peek = new URL(request.url).searchParams.has("peek");
 
     let count = parseInt(await env.COUNTER.get("count"), 10) || 0;
-    if (!peek) {
-      count += 1;
-      await env.COUNTER.put("count", String(count));
+    let countries = {};
+    try {
+      countries = JSON.parse((await env.COUNTER.get("countries")) || "{}");
+    } catch (e) {
+      countries = {};
     }
 
-    return new Response(JSON.stringify({ count }), {
+    if (!peek) {
+      count += 1;
+      const cc = request.cf && request.cf.country ? request.cf.country : "XX";
+      countries[cc] = (countries[cc] || 0) + 1;
+      await env.COUNTER.put("count", String(count));
+      await env.COUNTER.put("countries", JSON.stringify(countries));
+    }
+
+    return new Response(JSON.stringify({ count, countries }), {
       headers: { ...cors, "Content-Type": "application/json" },
     });
   },
