@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying an aircraft 10,000 times before it flies once - Ojas Jain</title>
+<meta name="description" content="How Monte Carlo simulation is used to trust a flight controller, how many runs you actually need, and what it cannot tell you.">
+<meta name="author" content="Ojas Jain">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=11">
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-mode="7,8">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<canvas class="sand" aria-hidden="true"></canvas>
+<div class="page">
+<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+    <a href="/writing.html" aria-current="page">Writing</a>
+    <a href="/work.html">Work</a>
+    <a href="/cv.html">About</a>
+    <a href="/reading.html">Reading</a>
+    <a href="/puzzles.html">Puzzles</a>
+    <a href="/quotes.html">Quotes</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <div class="tools">
+    <button class="note" type="button" aria-label="Change the sand pattern" title="Sand on a vibrating plate. Click for another pattern."><canvas width="60" height="60" aria-hidden="true"></canvas></button>
+    <button class="lamp" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
+</header>
+<main>
+<article>
+<h1>Flying an aircraft 10,000 times before it flies once</h1>
+<p class="post-date">3 December 2026</p>
+
+<p>A flight controller that works in one simulated flight has told you almost nothing.</p>
+
+<p>That one flight had one weight, one centre of gravity, one wind, one set of sensor errors and no failures. The real aircraft will never see exactly that combination. It will take off a little heavier than the model, with the fuel sitting somewhere slightly different, into a gust nobody scheduled, with an airspeed sensor that reads 2% high. The question is never "does it fly ?". The question is "over everything that could plausibly be true on the day, how often does it not fly ?".</p>
+
+<p>You cannot answer that by thinking harder about one flight. You answer it by flying thousands of them, each with the dice rolled differently. That is Monte Carlo simulation, and it is how aerospace decides whether to trust software with an aircraft.</p>
+
+<h2>Rolling the dice on purpose</h2>
+
+<p>The method is older than most of the industry that uses it. In 1946 Stanislaw Ulam, recovering from an illness &amp; playing solitaire, wondered what the chance was of a given deal coming out. The combinatorics were hopeless. So he thought of simply playing 100 hands &amp; counting. He took the idea to John von Neumann, who saw that the same trick would work on neutron diffusion at Los Alamos, and Nicholas Metropolis <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">named it after the casino</a>.</p>
+
+<p>The flight version works like this. You write down every quantity you are not sure of &amp; give each one a distribution instead of a value :</p>
+
+<ul>
+<li>Mass, centre of gravity &amp; moments of inertia, each a few percent either side of nominal.</li>
+<li>Every aerodynamic coefficient from the wind tunnel or CFD, with its own error band. Lift curve slope, control effectiveness, the damping terms nobody measures well.</li>
+<li>Thrust &amp; its lag. Actuator rate limits, backlash &amp; delay.</li>
+<li>Sensor bias, scale factor, noise &amp; latency for every sensor the controller reads.</li>
+<li>The atmosphere : steady wind, shear, and turbulence drawn from a standard spectrum like the <a href="https://en.wikipedia.org/wiki/Dryden_Wind_Turbulence_Model">Dryden model</a>.</li>
+<li>Failures : an engine out at a random time, a stuck surface, a sensor that drops out.</li>
+</ul>
+
+<p>A run samples one value from each, flies the whole flight through the 6 degree-of-freedom equations of motion with the real control law in the loop, and records whether it passed. Passed means whatever you decided it means before you started : touchdown inside the box, load factor under the limit, no surface sat on its stop for more than a second, attitude error inside the band. Then you do it again with fresh samples. And again.</p>
+
+<p>What comes out is a cloud. The famous example is a Mars landing ellipse. The ellipse drawn on the map before a landing is where nearly all of several thousand simulated entries came down, each with a slightly different atmosphere, entry angle &amp; parachute. For <a href="https://en.wikipedia.org/wiki/Mars_Science_Laboratory">Curiosity</a> that ellipse was about 20 km by 7 km, small enough to aim it into a crater next to a mountain. Nobody computed that ellipse analytically. It was counted.</p>
+
+<h2>How many runs is enough</h2>
+
+<p>This is the part people get wrong in both directions.</p>
+
+<p>The error of a Monte Carlo estimate falls as 1 over the square root of the number of runs. It does not care how many uncertain parameters you have. 5 parameters or 500, the convergence is the same. This is the whole reason the method wins. A grid over 30 parameters with only 3 values each is 3 to the power 30 cases, about 200 trillion. Random sampling sidesteps that.</p>
+
+<p>The price is that the square root is slow. 4 times the runs buys half the error. And if what you care about is rare failures, the arithmetic is unforgiving. There is a handy result called the <a href="https://en.wikipedia.org/wiki/Rule_of_three_(statistics)">rule of three</a> : if you run N cases and none fail, you can say with 95% confidence that the true failure rate is below 3/N. So :</p>
+
+<table class="nums">
+<thead><tr><th>Runs, zero failures</th><th>What you can claim (95% confidence)</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>Failure rate under 3%</td></tr>
+<tr><td>1,000</td><td>Under 0.3%</td></tr>
+<tr><td>10,000</td><td>Under 0.03%</td></tr>
+<tr><td>1,000,000</td><td>Under 0.0003%</td></tr>
+</tbody>
+</table>
+
+<p>A requirement written as "3-sigma success", which is 99.73%, needs about 850 clean runs to demonstrate at 90% confidence &amp; about 1,100 at 95%. That is why so many campaigns you read about are 1,000 to 10,000 runs. It is also why Monte Carlo alone can never certify the one-in-a-billion-flight-hours numbers that airliners are held to. Those come from fault trees &amp; redundancy arguments, with simulation as one input.</p>
+
+<p>The other trap is the opposite one : 10,000 runs of one flight condition is not 10,000 runs of the envelope. Every speed, altitude, configuration &amp; phase of flight needs its own campaign, and every change to the control law makes all of them stale.</p>
+
+<h2>Why the simulator has to be boring</h2>
+
+<p>That last point is where it turns into an engineering problem more than a statistics one.</p>
+
+<p>Most flight simulators are built for a person to look at. They draw the world, they run in real time, and they run one aircraft. All 3 of those are wrong for this job. A 5 minute flight takes 5 minutes, so 10,000 of them is 35 days on one machine, and by then the control law has changed twice.</p>
+
+<p>But each run is independent of every other run, which makes this about the easiest problem in computing to parallelise. Strip out the graphics. Step the physics as fast as the processor allows instead of waiting for the clock. Give every run its own random seed, so that run 7,412, the one that departed controlled flight, can be replayed exactly on a laptop with the plots turned on. Then hand the batch to as many rented machines as you like &amp; collect a table at the end.</p>
+
+<p>I built one of these in 2025 for a short-takeoff aircraft. Flying the cases one at a time through a simulator with a screen, a full pass took about 6 months. A headless version running around 10,000 cases in parallel on rented servers brought that to 2 days. The physics did not get better. What changed is that a controls engineer could change a gain on Monday &amp; know by Wednesday what it did across the whole envelope,.</p>
+
+<p>The headless runs are the wide net. The cases they flag then go to <a href="https://en.wikipedia.org/wiki/Hardware-in-the-loop_simulation">hardware in the loop</a>, where the real flight computer &amp; real actuators sit on a bench and fly against the simulated aircraft, because timing bugs &amp; interface bugs live in hardware that a pure software run does not have.</p>
+
+<h2>What it cannot tell you</h2>
+
+<p>A Monte Carlo campaign samples the world you described. It says nothing about the world you forgot to describe.</p>
+
+<p>The cleanest example is the first <a href="https://en.wikipedia.org/wiki/Ariane_flight_V88">Ariane 5</a>, in June 1996. Its inertial reference software was carried over from Ariane 4. Ariane 5 flies a different trajectory, with much higher horizontal velocity early in the flight. About 37 seconds after liftoff a number derived from that velocity was converted from a 64-bit float into a 16-bit integer, did not fit, and raised an exception that shut down both the primary unit &amp; its identical backup. The rocket turned hard &amp; broke up. The <a href="https://esamultimedia.esa.int/docs/esa-x-1819eng.pdf">inquiry board</a> found that the unit had never been tested against the Ariane 5 trajectory at all. Every simulation it had passed was a simulation of the wrong rocket.</p>
+
+<p>The same thing happens more quietly all the time. If the wind tunnel data is off by 15% and your dispersion says 5%, all 10,000 runs are wrong together, &amp; they will agree with each other beautifully. If two parameters you sampled independently actually move together, the worst combinations are either over-counted or never drawn. And random sampling is bad at finding the single worst corner. For that you go looking deliberately, with worst-case search &amp; stability margin analysis, and use Monte Carlo to tell you how likely the neighbourhood of that corner is.</p>
+
+<p>So the output of a campaign is never "the aircraft is safe". It is "given these assumptions, here is how often it fails &amp; here are the runs where it did". The useful part is usually the second half. A failed run is a specific flight, with a specific gust at a specific second, that you can open up &amp; watch. 6 failed runs out of 10,000 usually have something in common, and finding it is the design work.</p>
+
+<p>Then the aircraft flies once, for real, and you get 1 more sample. It goes into the model, the dispersions tighten, and the 10,000 get flown again.</p>
+
+<h2>Sources</h2>
+<ul>
+<li>N. Metropolis &amp; S. Ulam, "The Monte Carlo Method", Journal of the American Statistical Association 44(247), 1949. History summarised at <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method">Wikipedia: Monte Carlo method</a>.</li>
+<li><a href="https://esamultimedia.esa.int/docs/esa-x-1819eng.pdf">Ariane 5 Flight 501 Failure, Report by the Inquiry Board</a>, 1996.</li>
+<li><a href="https://en.wikipedia.org/wiki/Rule_of_three_(statistics)">Rule of three (statistics)</a>.</li>
+<li><a href="https://en.wikipedia.org/wiki/Dryden_Wind_Turbulence_Model">Dryden wind turbulence model</a>, as specified in MIL-F-8785C &amp; MIL-HDBK-1797.</li>
+<li><a href="https://en.wikipedia.org/wiki/Mars_Science_Laboratory">Mars Science Laboratory</a>, landing ellipse.</li>
+</ul>
+</article>
+</main>
+<footer>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg></a><a href="https://github.com/MaximusStupidus" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="solid"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a><a href="https://x.com/ozzajj" aria-label="X" title="X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="solid"><path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.57l11.1 14.43z"/></svg></a><a href="https://www.linkedin.com/in/ojas-jain-iit" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" class="solid"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11.25H3V9.75zm6.5 0h3.8v1.54h.05c.53-1 1.82-1.9 3.75-1.9 4 0 4.9 2.45 4.9 5.9V21h-4v-5.1c0-1.3-.03-2.9-1.9-2.9s-2.1 1.37-2.1 2.8V21h-4V9.75z"/></svg></a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
+</footer>
+</div>
+<script src="/site.js?v=11" defer></script>
+<script src="/counter.js?v=11" defer></script>
+</body>
+</html>
