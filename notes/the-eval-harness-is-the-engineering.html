@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=6">
+<link rel="stylesheet" href="/style.css?v=7">
 <script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
 <body data-mode="7,8">
@@ -20,6 +20,7 @@
   There are a few things here that the navigation does not mention.
   The browser console has the first clue.
 -->
+<canvas class="sand" aria-hidden="true"></canvas>
 <div class="page">
 <header class="rail">
   <a class="name" href="/">Ojas Jain</a>
@@ -32,10 +33,7 @@
     <a href="/quotes.html">Quotes</a>
     <a href="/contact.html">Contact</a>
   </nav>
-  <figure class="plate">
-    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
-    <figcaption></figcaption>
-  </figure>
+  <button class="note" type="button" title="The pattern behind this page. Sand settles where the plate stands still. Click for another note."></button>
   <button class="lamp" type="button">Lights off</button>
 </header>
 <main>
@@ -68,7 +66,7 @@ The eval harness and the tradeoff calls are the actual engineering.</p>
   <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
 </footer>
 </div>
-<script src="/site.js?v=6" defer></script>
-<script src="/counter.js?v=6" defer></script>
+<script src="/site.js?v=7" defer></script>
+<script src="/counter.js?v=7" defer></script>
 </body>
 </html>

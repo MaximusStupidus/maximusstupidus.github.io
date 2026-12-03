@@ -32,7 +32,6 @@ body {
   font-size: 18px;
   line-height: 1.62;
   color: var(--ink);
-  background: var(--paper);
   font-variant-numeric: oldstyle-nums;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -67,18 +66,17 @@ footer { grid-column: 2; grid-row: 2; }
 .rail nav a:hover { color: var(--link); text-decoration: underline; }
 .rail nav a[aria-current="page"] { color: var(--link); font-style: italic; }
 
-/* The plate: sand settling on the still lines of a vibrating square. */
-.plate { margin: 0; width: 148px; }
-.plate canvas {
-  display: block; width: 148px; height: 148px;
-  border: 1px solid var(--rule); cursor: pointer; touch-action: manipulation;
+/* The plate: sand settling on the still lines of a vibrating plate. The whole
+   page is the plate; the sand is drawn on a canvas fixed behind the text. */
+canvas.sand { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+.note {
+  display: block; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+  font: inherit; font-size: 13.5px; line-height: 1.35; font-style: italic; color: var(--soft); max-width: 148px;
 }
-.plate canvas:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
-.plate figcaption {
-  margin-top: 7px; font-size: 13.5px; line-height: 1.35; color: var(--soft); font-style: italic;
-}
+.note:hover { color: var(--link); text-decoration: underline; }
+.note:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .lamp {
-  margin: 16px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
+  display: block; margin: 8px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: 13.5px; font-style: italic; color: var(--soft);
 }
 .lamp:hover { color: var(--link); text-decoration: underline; }
@@ -194,15 +192,13 @@ footer .links a { margin-right: 14px; }
   body { font-size: 17px; }
   .page { display: block; padding: 26px 20px 32px; }
   .rail {
-    position: static; display: grid; grid-template-columns: 1fr 64px; column-gap: 16px;
+    position: static; display: grid; grid-template-columns: 1fr;
     align-items: start; margin: 0 0 30px; padding-bottom: 18px; border-bottom: 1px solid var(--rule);
   }
   .rail .name { grid-column: 1; margin-bottom: 8px; }
   .rail nav { grid-column: 1; flex-direction: row; flex-wrap: wrap; gap: 2px 16px; margin: 0; }
-  .plate { grid-column: 2; grid-row: 1 / span 3; width: 64px; }
-  .plate canvas { width: 64px; height: 64px; }
-  .plate figcaption { display: none; }
-  .lamp { grid-column: 1; margin-top: 8px; text-align: left; }
+  .note { grid-column: 1 / -1; max-width: none; margin-top: 10px; }
+  .lamp { grid-column: 1 / -1; margin-top: 4px; text-align: left; }
   h1 { font-size: 27px; }
   h2 { font-size: 20.5px; margin-top: 38px; }
   .lede { font-size: 18.5px; }
@@ -210,4 +206,4 @@ footer .links a { margin-right: 14px; }
   .portrait { width: 116px; height: 116px; margin-left: 18px; }
   footer { margin-top: 48px; }
 }
-@media print { .rail .plate, .lamp, .visits, .trap { display: none; } .page { display: block; padding: 0; } }
+@media print { canvas.sand, .note, .lamp, .visits, .trap { display: none; } .page { display: block; padding: 0; } }

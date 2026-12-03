@@ -23,7 +23,7 @@
   function Plate(canvas, grains) {
     this.c = canvas; this.g = canvas.getContext("2d");
     this.N = grains; this.x = new Float32Array(grains); this.y = new Float32Array(grains);
-    this.m = 1; this.n = 2; this.left = 0; this.raf = 0;
+    this.m = 1; this.n = 2; this.left = 0; this.raf = 0; this.alpha = 0.72;
     for (var i = 0; i < grains; i++) { this.x[i] = Math.random(); this.y[i] = Math.random(); }
   }
   Plate.prototype.size = function () {
@@ -44,7 +44,7 @@
     var g = this.g, s = Math.max(1, Math.round(this.d));
     g.clearRect(0, 0, this.w, this.h);
     g.fillStyle = getComputedStyle(root).getPropertyValue("--link").trim() || "#1d3fae";
-    g.globalAlpha = 0.72;
+    g.globalAlpha = this.alpha;
     for (var i = 0; i < this.N; i++) g.fillRect((this.x[i] * (this.w - s)) | 0, (this.y[i] * (this.h - s)) | 0, s, s);
     g.globalAlpha = 1;
   };
@@ -73,20 +73,19 @@
     return [m, n];
   }
 
-  // ---- 1. the plate in the rail ----
-  var canvas = doc.querySelector(".plate canvas"), cap = doc.querySelector(".plate figcaption"), plate = null;
-  function say(m, n) { if (cap) cap.textContent = "Sand on a vibrating plate, mode (" + m + ", " + n + ")"; }
+  // ---- 1. the plate: the whole page is the plate, the sand lies behind the text ----
+  var canvas = doc.querySelector("canvas.sand"), note = doc.querySelector(".note"), plate = null;
+  function say(m, n) { if (note) note.textContent = "Sand on a vibrating plate, mode (" + m + ", " + n + ")"; }
   function ring(m, n) { if (!plate) return; plate.ring(m, n); say(m, n); }
   if (canvas && canvas.getContext) {
     var want = (doc.body.getAttribute("data-mode") || "").split(",").map(Number);
     if (!(want[0] > 0 && want[1] > 0 && want[0] !== want[1])) want = pickMode();
-    plate = new Plate(canvas, 2600);
+    var area = window.innerWidth * window.innerHeight;
+    plate = new Plate(canvas, Math.max(6000, Math.min(34000, Math.round(area / 48))));
+    plate.alpha = 0.3;
     plate.size();
     ring(want[0], want[1]);
-    canvas.addEventListener("click", function () { var p = pickMode([plate.m, plate.n]); ring(p[0], p[1]); });
-    canvas.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); canvas.click(); }
-    });
+    if (note) note.addEventListener("click", function () { var p = pickMode([plate.m, plate.n]); ring(p[0], p[1]); });
     var t = 0;
     window.addEventListener("resize", function () {
       clearTimeout(t); t = setTimeout(function () { plate.size(); plate.draw(); }, 150);

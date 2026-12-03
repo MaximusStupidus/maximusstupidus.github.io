@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"counter", "tools", ".git", "node_modules"}
-VERSION = "6"
+VERSION = "7"
 
 NAV = [("Writing", "/writing.html"), ("Work", "/work.html"), ("About", "/cv.html"),
        ("Reading", "/reading.html"), ("Puzzles", "/puzzles.html"),
@@ -50,6 +50,7 @@ HEAD = """<!DOCTYPE html>
   There are a few things here that the navigation does not mention.
   The browser console has the first clue.
 -->
+<canvas class="sand" aria-hidden="true"></canvas>
 <div class="page">
 """
 
@@ -58,10 +59,7 @@ RAIL = """<header class="rail">
   <nav aria-label="Sections">
 {links}
   </nav>
-  <figure class="plate">
-    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
-    <figcaption></figcaption>
-  </figure>
+  <button class="note" type="button" title="The pattern behind this page. Sand settles where the plate stands still. Click for another note."></button>
   <button class="lamp" type="button">Lights off</button>
 </header>
 """
