@@ -39,29 +39,103 @@
 <main>
 <article>
 <h1>India's constraint is the product problem</h1>
-<p class="post-date">28 April 2026</p>
+<p class="post-date">28 April 2026, expanded December 2026</p>
 
 <p>Enterprise software in India often comes down to two things: unit economics and volume. My initial understanding of this space was lazy.</p>
-<p>I used to think, "Indian enterprises consider software investment to be a cost center"</p>
-<p>But the more I put myself in the buyer's shoes, the more I started understanding how India actually works.</p>
-<p>Take employee productivity tools as an example.</p>
-<p>In the US, a loan officer earns a median wage of around $75,000/year. An insurance sales agent earns around $60,000/year. Large US companies spend roughly $400–800 per learner annually on training &amp; upskilling, and the average employee receives close to 50 hours of training every year. They are also equipped with multiple tools that help with their day to day work.</p>
-<p>In India, many frontline sales roles operate in a completely different salary band. Entry-level sales executives are often closer to ₹2–3 LPA. At the same time, Indian enterprises need to manage thousands or tens of thousands of employees spread across branches, cities, languages, products, and customer segments. Added to this is a layer of digital literacy rates, which makes it even harder to solve for.</p>
-<p>This changes the entire design problem.</p>
-<p>A $500 annual training intervention per employee may look reasonable in a US enterprise context.</p>
-<p>In India, that can become 10%+ of annual compensation for a frontline employee. At 10,000 employees, ₹500/month becomes a ₹6 crore annual line item.</p>
+<p>I used to think, "Indian enterprises consider software investment to be a cost center". It is an easy thing to believe, and it lets the seller off the hook. If the buyer is the problem, there is nothing to fix in the product.</p>
+<p>But the more I put myself in the buyer's shoes, the more I started understanding how India actually works. What follows is the arithmetic that did it, with every input linked at the bottom so you can redo it yourself. I will take employee productivity tools as the example, because that is what I build. Comsync gives a frontline salesperson at a bank or an insurer an AI customer to practise on out loud, in Hindi or English, followed by spoken feedback on how the conversation went.</p>
+
+<h2>What the American buyer is looking at</h2>
+<p>The US Bureau of Labor Statistics puts the median pay of a loan officer at $76,690 a year and of an insurance sales agent at $62,280 (May 2025).</p>
+<p>Around those salaries sits a training budget that already exists. Training magazine's 2025 industry report, which surveys US organisations with 100 or more employees, found an average spend of $874 per learner. Large companies spent less per head, $468. The average employee got 40 hours of training in the year, down from 47 the year before. The other standard survey, from the Association for Talent Development, measures it differently and reports $846 of direct learning spend per employee and 16.7 hours of formal learning for 2025 (its figure for 2024 was $1,254, so read all of these as a range and not a constant).</p>
+<p>Now put a $500 a year tool in front of that buyer. It is 0.65% of the loan officer's pay and 0.8% of the insurance agent's. It fits inside a line item that is already approved. If it makes the person even 1% better at the job, nobody has to argue about it.</p>
+
+<h2>What the Indian buyer is looking at</h2>
+<p>In my original post I wrote that entry-level sales executives in India are often closer to ₹2-3 LPA. I wanted a better source for that than job listings, and there is one : listed Indian companies have to publish the median pay of their employees in their sustainability filings (the BRSR). I read three for the year ended March 2026.</p>
+<p>HDB Financial Services, a lending subsidiary of HDFC Bank, has 88,163 employees. The median man among them earned ₹2,20,000 in the year and the median woman ₹2,10,000. Bandhan Bank has 75,397 employees, with medians of ₹3,03,912 and ₹2,90,560. HDFC Life, an insurer with 38,894 employees, pays more : ₹9,25,584 and ₹6,63,108.</p>
+<p>Two things to keep in mind about these numbers. They are medians for everyone below the board and top management, not only the sales floor, so half the company earns less than this. And they vary a lot between companies, so ₹2-3 lakh is the band for the big frontline-heavy lenders, not for every employer in financial services.</p>
+<p>Here is the same $500 tool against each of them, at about ₹93 to the dollar, which is ₹46,500.</p>
+<table class="nums">
+<tr><th>Who</th><th>Annual pay</th><th>$500 as a share of pay</th></tr>
+<tr><td>US loan officer (median)</td><td>$76,690</td><td>0.65%</td></tr>
+<tr><td>US insurance sales agent (median)</td><td>$62,280</td><td>0.8%</td></tr>
+<tr><td>HDFC Life, median man</td><td>₹9,25,584</td><td>5.0%</td></tr>
+<tr><td>HDFC Life, median woman</td><td>₹6,63,108</td><td>7.0%</td></tr>
+<tr><td>Bandhan Bank, median man</td><td>₹3,03,912</td><td>15.3%</td></tr>
+<tr><td>Bandhan Bank, median woman</td><td>₹2,90,560</td><td>16.0%</td></tr>
+<tr><td>HDB Financial Services, median man</td><td>₹2,20,000</td><td>21.1%</td></tr>
+<tr><td>HDB Financial Services, median woman</td><td>₹2,10,000</td><td>22.1%</td></tr>
+</table>
+<p>My post said a $500 intervention "can become 10%+ of annual compensation" for a frontline employee in India. That turns out to be the polite version. Anywhere in the ₹2-3 lakh band it is between 15% and 23%. At the bottom of the table the tool costs two and a half months of the salary of the person using it.</p>
+<p>The same product, at the same price, is a rounding error in one country and a fifth of a salary in the other. No buyer anywhere says yes to the second one, and it has nothing to do with how they feel about software.</p>
+
+<h2>Then multiply by the headcount</h2>
+<p>The second half of the problem is volume. State Bank of India has 2,44,695 employees in its domestic offices and 23,265 domestic branches. HDFC Bank has 2,11,178 employees and 9,689 branches across 4,175 cities and towns, half of them semi-urban and rural. Across all scheduled commercial banks, the RBI counted 1.64 lakh domestic branches at the end of March 2025.</p>
+<p>So suppose you do the sensible thing and price for India. Say ₹500 per employee per month.</p>
+<table class="nums">
+<tr><th>Employees</th><th>Cost per year at ₹500 a month</th></tr>
+<tr><td>1</td><td>₹6,000</td></tr>
+<tr><td>10,000</td><td>₹6 crore</td></tr>
+<tr><td>75,397 (Bandhan Bank's headcount)</td><td>₹45.2 crore</td></tr>
+<tr><td>1,00,000</td><td>₹60 crore</td></tr>
+<tr><td>2,44,695 (SBI's domestic headcount)</td><td>₹146.8 crore</td></tr>
+</table>
+<p>₹6,000 a year is about $65. That is already close to an eighth of the American price, and it still does not behave like the American price. It is 2.7% of a ₹2.2 lakh salary, which is about four times the share that $500 takes out of a US loan officer's pay. To weigh the same on the Indian salary as $500 does on the American one, the tool would have to cost ₹1,400 to ₹1,800 a year, or roughly ₹120 to ₹150 a month. That is about a thirtieth of $500.</p>
+<p>And the total is still large. For a sense of proportion I used Bandhan Bank's own accounts : ₹45.2 crore would be 1% of everything the bank paid and provided for its employees in the year (₹4,493 crore), and 3.7% of its profit after tax (₹1,224 crore). For one tool. The person who has to sign that is going to read every line of it, and they should.</p>
 <p>So, as I matured over time, I realized that the right framing is not : "Indian companies don't invest in their employees."</p>
-<p>Many want to.</p>
-<p>The product problem is : "How do you deliver the effectiveness of 1-on-1 upskilling per employee at 1/10th the cost, &amp; do it at enterprise scale?"</p>
-<p>That question has made me appreciate the complexity of managing the huge dynamic system that is the Indian enterprise starting from the CROs, the Sales heads, to the L&amp;D and business leaders who are often operating with far more constraints than their global counterparts, while managing much larger and more distributed workforces.</p>
+<p>Many want to. They are doing exactly the arithmetic their American counterparts do and getting a different answer, because the inputs are different.</p>
+
+<h2>The product problem</h2>
+<p>Once I saw that, the question changed. The product problem is : "How do you deliver the effectiveness of 1-on-1 upskilling per employee at 1/10th the cost, &amp; do it at enterprise scale?"</p>
+<p>Why 1-on-1 ? Because it is the form of teaching with the best evidence behind it. In 1984 the educational psychologist Benjamin Bloom reported experiments, run by his doctoral students, in which school students taught one-to-one with mastery methods scored about two standard deviations above students taught in a conventional class of thirty. The average tutored student did better than 98% of the class. He called it the 2 sigma problem, and the problem was not the result. It was that one-to-one tutoring is too expensive for most societies to provide at scale, so the job was to find a cheaper method that works as well.</p>
+<p>I should be accurate about that number, because it gets quoted a lot. Later work found smaller effects. Kurt VanLehn's 2011 review put human tutoring at about 0.79 standard deviations over no tutoring. A 2020 meta-analysis of randomised trials by Nickow, Oreopoulos and Quan found a pooled 0.37, and the revised version of that paper puts it at 0.29. These are studies of school students learning school subjects, not adults learning to sell a home loan. So I do not treat two sigma as a promise. What I take from it is the direction, which has held up for forty years : individual practice with immediate feedback beats a classroom, and nobody could afford it.</p>
+<p>The affordability part is easy to check for a bank. Give 1,00,000 employees thirty minutes a week with a human coach and you need 50,000 coaching hours a week. That is 1,250 people coaching forty hours a week and doing nothing else. And the people who can coach well are your best managers and sellers, whose hours are the most expensive ones you have.</p>
+<p>That question has made me appreciate the complexity of managing the huge dynamic system that is the Indian enterprise, starting from the CROs and the sales heads to the L&amp;D and business leaders, who are often operating with far more constraints than their global counterparts while managing much larger and more distributed workforces.</p>
+
+<h2>Why voice is the interface</h2>
+<p>If a human coach is what works and software is what scales, the software has to behave like the coach. For this job that means it has to talk.</p>
+<p>Part of the reason is the job itself. Selling is spoken, so practice that is typed is practice of a different skill. The other part is who is on each side of the conversation. In the government's 2022-23 CAMS survey, 59.8% of Indians aged 15 and above could use the internet, 43.4% could send or receive an email, and 37.8% could do an online banking transaction (30% in rural India). Those are figures for the whole population and not for bank staff, but they describe the customers a frontline team sells to and the towns it is hired from. A product that assumes comfort with screens and forms is assuming something the data does not show.</p>
+<p>Then there is language. The 2011 Census groups India's speech into 121 languages, 22 of them scheduled, and 270 mother tongues with 10,000 or more speakers each. Hindi, counted broadly, is the mother tongue of 43.63% of the country. And real sales calls do not stay inside one language. I ended up training my own speech model because Indian call-centre speech is neither Hindi nor English but a mix that changes mid-sentence, and most speech models read it like a news bulletin.</p>
+<p>Where voice is the primary interface, product design goes far beyond content delivery. You have to think about attention, tone, pauses, language, context, repetition, all tying to measurable behavioural change. Each of those is a real engineering and design problem :</p>
+<ul>
+<li>Attention. A text module can be clicked through. A conversation cannot. The moment the AI customer pushes back, the learner has to answer, which is the whole point, but it also means a session has to earn every minute it takes from a working day.</li>
+<li>Pauses. A study of conversation in ten languages found that speakers everywhere avoid talking over each other and keep the silence between turns short, with every language's average gap within a quarter of a second of the overall mean. A voice system that waits too long, or cuts in, stops feeling like a customer. This is why the speech pipeline has to handle interruptions and turn-taking and not just produce correct sentences.</li>
+<li>Tone. The same feedback can be heard as coaching or as a reprimand depending on how it is said. With text you choose words. With voice you are also choosing pace and warmth.</li>
+<li>Language and context. The customer has to sound like the customers this team actually meets, and the scoring has to be about this team's own products, or the practice does not transfer.</li>
+<li>Repetition. A review of 317 experiments on spaced practice found that spreading practice out beats doing it in one block. A workshop is one block. Short conversations repeated over weeks are the other thing, and they only happen if each one is cheap.</li>
+</ul>
+<p>Which brings it back to cost. Every one of these choices spends compute, and the budget is the ₹120 to ₹500 a month from the table above, not $500 a year.</p>
+
+<h2>Multiplying people, not removing them</h2>
 <p>With agentic software, one of the biggest opportunities is not just automating the human out of the picture.</p>
 <p>It is capability multiplication.</p>
-<p>How do you help every employee be more productive, close more deals, manage more customers, receive better feedback and perform closer to the best people in the organisation all while ensuring the costs don't bloat the main business ?</p>
+<p>How do you help every employee be more productive, close more deals, manage more customers, receive better feedback and perform closer to the best people in the organisation, all while ensuring the costs don't bloat the main business ?</p>
+<p>The arithmetic points the same way. The low salary that makes a $500 tool unaffordable also makes replacing the person a small prize. There is not much cost to remove at ₹2.2 lakh a year. The larger number is the distance between an average seller and the best one in the same branch network, multiplied by a hundred thousand people.</p>
+<p>I should say the same arithmetic cuts against me too. Three accelerators I applied to in 2026 said no, all for the same reason : they liked the product and doubted the size of the market. I think the tables above are where that doubt comes from. A seat in India is worth a small fraction of a seat in the US, and no amount of selling changes that. What changes the answer is the other column, the headcount.</p>
 <p>India's constraint is what makes the product problem so interesting.</p>
-<p>Where voice is the primary interface, product design goes far beyond content delivery. You have to think about attention, tone, pauses, language, context, repetition, all tying to measurable behavioural change.</p>
 <p>The companies that solve this will build for high-volume, low-margin, deeply human enterprises. That is the bet we are taking at Comsync.</p>
 
-<p class="source">First posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_enterprise-software-in-india-often-comes-share-7454799367582130176-mOsH">LinkedIn</a>.</p>
+<h2>Sources</h2>
+<ul>
+<li>US Bureau of Labor Statistics, Occupational Outlook Handbook : <a href="https://www.bls.gov/ooh/business-and-financial/loan-officers.htm">Loan officers</a> and <a href="https://www.bls.gov/ooh/sales/insurance-sales-agents.htm">Insurance sales agents</a> (median annual wage, May 2025).</li>
+<li>Training magazine, <a href="https://trainingmag.com/2025-training-industry-report">2025 Training Industry Report</a> (spend per learner, hours of training).</li>
+<li>Association for Talent Development, <a href="https://www.td.org/content/atd-blog/highlights-from-atd-s-2026-state-of-the-industry-report">highlights from the 2026 State of the Industry report</a> and <a href="https://www.td.org/content/atd-blog/benchmarks-and-trends-from-the-2025-state-of-the-industry-report">the 2025 report</a> (direct learning expenditure and formal learning hours per employee).</li>
+<li>HDB Financial Services, <a href="https://www.hdbfs.com/sites/default/files/reports/Business_Responsibility_and_Sustainability_Report_2025-26.pdf">Business Responsibility and Sustainability Report 2025-26</a> (employees, median remuneration).</li>
+<li>Bandhan Bank, <a href="https://www.bandhan.bank.in/sites/default/files/2026-07/Integrated-Annual-Report-FY25-26-1.pdf">Integrated Annual Report FY2025-26</a> (employees, median remuneration, payments to employees, profit after tax).</li>
+<li>HDFC Life, <a href="https://www.hdfclife.com/content/dam/hdfclifeinsurancecompany/about-us/pdf/investor-relations/environment-social-and-governance/business-responsibility-report/Business-Responsibility-and-Sustainability-Report-FY-2025-26.pdf">Business Responsibility and Sustainability Report FY 2025-26</a> (employees, median remuneration).</li>
+<li>State Bank of India, <a href="https://nsearchives.nseindia.com/corporate/BRSR_500112_04062026190815.pdf">Sustainability Report FY26, as filed with the NSE</a> (employees in domestic offices, domestic branches).</li>
+<li>HDFC Bank, <a href="https://files.tijorifinance.com/india/company/129/435/ER-Mar26.pdf">press release on results for the year ended 31 March 2026</a> (employees, branches; this is a hosted copy of the exchange filing).</li>
+<li>Reserve Bank of India, <a href="https://rbi.org.in/SCRIPTs/PublicationsView.aspx?id=23639">Report on Trend and Progress of Banking in India 2024-25, chapter IV</a>, paragraph IV.84 (1.64 lakh domestic branches).</li>
+<li>MSEI, <a href="https://www.msei.in/markets/currency/historical-data/rbireferenceratearchives">RBI reference rate archive</a> (the rupee was between about ₹92.5 and ₹93.4 to the dollar in late November 2026).</li>
+<li>Ministry of Statistics and Programme Implementation, <a href="https://mospi.gov.in/sites/default/files/publication_reports/CAMS%20Report_October_N.pdf">NSS Report No. 590, Comprehensive Annual Modular Survey 2022-23</a> (ability to use the internet, send email, bank online).</li>
+<li>Office of the Registrar General, <a href="https://censusindia.gov.in/nada/index.php/catalog/42458">Census of India 2011, Language (Paper 1 of 2018)</a>.</li>
+<li>Benjamin Bloom, <a href="https://doi.org/10.3102/0013189X013006004">The 2 Sigma Problem: The Search for Methods of Group Instruction as Effective as One-to-One Tutoring</a>, Educational Researcher, 1984.</li>
+<li>Kurt VanLehn, <a href="https://eric.ed.gov/?id=EJ946764">The Relative Effectiveness of Human Tutoring, Intelligent Tutoring Systems, and Other Tutoring Systems</a>, Educational Psychologist, 2011.</li>
+<li>Andre Nickow, Philip Oreopoulos and Vincent Quan, <a href="https://www.nber.org/papers/w27476">The Impressive Effects of Tutoring on PreK-12 Learning</a>, NBER working paper 27476, 2020, and <a href="https://nssa.stanford.edu/studies/promise-tutoring-prek-12-learning-systematic-review-and-metaanalysis-experimental-evidence">the revised version</a>.</li>
+<li>Tanya Stivers and others, <a href="https://pubmed.ncbi.nlm.nih.gov/19553212/">Universals and cultural variation in turn-taking in conversation</a>, PNAS, 2009.</li>
+<li>Nicholas Cepeda and others, <a href="https://pubmed.ncbi.nlm.nih.gov/16719566/">Distributed practice in verbal recall tasks: a review and quantitative synthesis</a>, Psychological Bulletin, 2006.</li>
+</ul>
+<p class="source">A shorter version was first posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_enterprise-software-in-india-often-comes-share-7454799367582130176-mOsH">LinkedIn</a>.</p>
 </article>
 </main>
 <footer>
