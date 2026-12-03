@@ -155,7 +155,7 @@ def stamp(path):
 def main():
     changed = 0
     for p in sorted(ROOT.rglob("*.html")):
-        if any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts) or p.name.startswith("_"):
+        if any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts) or p.name.startswith(("_", "google")):
             continue
         if stamp(p):
             changed += 1
