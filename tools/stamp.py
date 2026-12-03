@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"counter", "tools", ".git", "node_modules"}
-VERSION = "12"
+VERSION = "13"
 
 NAV = [("Writing", "/writing.html"), ("Work", "/work.html"), ("About", "/cv.html"),
        ("Reading", "/reading.html"), ("Puzzles", "/puzzles.html"),
@@ -39,7 +39,7 @@ HEAD = """<!DOCTYPE html>
 {robots}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v={v}">
 <script>(function(){{try{{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}}})();</script>
 </head>

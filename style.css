@@ -28,8 +28,8 @@ html[data-theme="dark"] {
 html { background: var(--paper); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-family: "STIX Two Text", "STIX Two Math", Georgia, "Times New Roman", serif;
-  font-size: 18px;
+  font-family: "Montserrat", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 11pt;
   line-height: 1.62;
   color: var(--ink);
   font-variant-numeric: oldstyle-nums;
@@ -57,12 +57,12 @@ footer { grid-column: 2; grid-row: 2; }
 
 .rail .name {
   display: block;
-  font-size: 23px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2;
+  font-size: 14pt; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2;
   color: var(--ink); text-decoration: none;
   margin: 0 0 18px;
 }
 .rail nav { display: flex; flex-direction: column; gap: 3px; margin: 0 0 30px; }
-.rail nav a { color: var(--ink); text-decoration: none; font-size: 17px; width: fit-content; }
+.rail nav a { color: var(--ink); text-decoration: none; font-size: 11pt; width: fit-content; }
 .rail nav a:hover { color: var(--link); text-decoration: underline; }
 .rail nav a[aria-current="page"] { color: var(--link); font-style: italic; }
 
@@ -86,9 +86,9 @@ canvas.sand { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -
 .note canvas { width: 30px; height: 30px; display: block; border-radius: 4px; }
 
 /* ---------- Type ---------- */
-h1 { font-size: 31px; line-height: 1.18; font-weight: 700; letter-spacing: -0.012em; margin: 0 0 16px; }
-h2 { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 46px 0 12px; }
-h3 { font-size: 18px; line-height: 1.35; font-weight: 700; margin: 30px 0 4px; }
+h1 { font-size: 20pt; line-height: 1.18; font-weight: 700; letter-spacing: -0.012em; margin: 0 0 16px; }
+h2 { font-size: 14pt; line-height: 1.25; font-weight: 700; margin: 46px 0 12px; }
+h3 { font-size: 11pt; line-height: 1.35; font-weight: 700; margin: 30px 0 4px; }
 p { margin: 0 0 17px; }
 ul, ol { padding-left: 22px; margin: 0 0 17px; }
 li { margin: 5px 0; }
@@ -98,19 +98,19 @@ a:hover { text-decoration-thickness: 2px; }
 p, li, h1, h2, h3, blockquote, .fml, td { overflow-wrap: break-word; }
 sup, sub { line-height: 0; }
 .muted, .date { color: var(--soft); }
-.lede { font-size: 20px; line-height: 1.55; }
+.lede { font-size: 11pt; line-height: 1.55; }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 36px 0; }
 
 /* ---------- Dated lists (writing, notes) ---------- */
 .log { list-style: none; padding: 0; margin: 0 0 8px; }
 .log li { display: grid; grid-template-columns: 104px 1fr; column-gap: 14px; margin: 7px 0; align-items: baseline; }
-.log .date { font-size: 15.5px; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-.log .gloss { display: block; color: var(--soft); font-size: 15.5px; line-height: 1.45; }
+.log .date { font-size: 11pt; font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.log .gloss { display: block; color: var(--soft); font-size: 11pt; line-height: 1.45; }
 
 /* ---------- Work entries ---------- */
 .item { margin: 0 0 34px; }
 .item h3 { margin-top: 26px; }
-.item .when { color: var(--soft); font-style: italic; font-size: 15.5px; margin: 0 0 8px; }
+.item .when { color: var(--soft); font-style: italic; font-size: 11pt; margin: 0 0 8px; }
 .item p { margin-bottom: 12px; }
 .item .broke::before { content: "What did not work. "; font-style: italic; color: var(--soft); }
 figure { margin: 18px 0 20px; }
@@ -118,7 +118,7 @@ figure img, img.shot {
   display: block; max-width: 100%; height: auto;
   border: 1px solid var(--rule); background: #fff;
 }
-figcaption { color: var(--soft); font-size: 14.5px; line-height: 1.4; margin-top: 7px; font-style: italic; }
+figcaption { color: var(--soft); font-size: 11pt; line-height: 1.4; margin-top: 7px; font-style: italic; }
 figure.diagram { margin: 20px 0; }
 figure.diagram svg { display: block; max-width: 100%; height: auto; }
 html[data-theme="dark"] figure img, html[data-theme="dark"] img.shot { opacity: .92; }
@@ -130,7 +130,7 @@ html[data-theme="dark"] figure.diagram svg { background: #fff; padding: 8px; }
 }
 
 /* Small tables of results */
-table.nums { border-collapse: collapse; margin: 6px 0 16px; font-size: 16px; font-variant-numeric: tabular-nums lining-nums; }
+table.nums { border-collapse: collapse; margin: 6px 0 16px; font-size: 11pt; font-variant-numeric: tabular-nums lining-nums; }
 table.nums th, table.nums td { text-align: left; padding: 3px 28px 3px 0; border-bottom: 1px solid var(--rule); }
 table.nums th { font-weight: 400; font-style: italic; color: var(--soft); }
 table.nums td:last-child, table.nums th:last-child { text-align: right; padding-right: 0; }
@@ -138,17 +138,17 @@ table.nums td:last-child, table.nums th:last-child { text-align: right; padding-
 /* ---------- Essays, notes, poems ---------- */
 article h1 { margin-bottom: 6px; }
 article p { margin-bottom: 18px; }
-.post-date { color: var(--soft); font-style: italic; font-size: 15.5px; margin: 0 0 30px; }
+.post-date { color: var(--soft); font-style: italic; font-size: 11pt; margin: 0 0 30px; }
 .poem { line-height: 1.6; }
 .poem p { margin: 0 0 20px; }
-.fml { font-family: "STIX Two Math", "STIX Two Text", serif; font-style: italic; }
+.fml { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-style: italic; }
 p.fml { font-style: normal; padding-left: 22px; }
-.source { color: var(--soft); font-size: 15.5px; font-style: italic; margin-top: 34px; }
+.source { color: var(--soft); font-size: 11pt; font-style: italic; margin-top: 34px; }
 .source a { color: inherit; }
 
 blockquote { margin: 0 0 26px; padding: 0 0 0 18px; border-left: 2px solid var(--rule); }
 blockquote p { margin: 0 0 5px; }
-blockquote cite { color: var(--soft); font-size: 15.5px; }
+blockquote cite { color: var(--soft); font-size: 11pt; }
 
 /* ---------- Puzzles: click to reveal ---------- */
 details { margin: 12px 0 32px; }
@@ -158,14 +158,14 @@ summary { cursor: pointer; color: var(--link); font-style: italic; width: fit-co
 
 /* ---------- Contact form ---------- */
 form { margin: 0 0 8px; max-width: 460px; }
-label { display: block; font-size: 15.5px; color: var(--soft); font-style: italic; margin: 16px 0 4px; }
+label { display: block; font-size: 11pt; color: var(--soft); font-style: italic; margin: 16px 0 4px; }
 input, textarea {
-  width: 100%; font: inherit; font-size: 17px; color: var(--ink);
+  width: 100%; font: inherit; font-size: 11pt; color: var(--ink);
   padding: 7px 9px; border: 1px solid var(--soft); border-radius: 0; background: var(--paper);
 }
 textarea { min-height: 130px; resize: vertical; }
 form button {
-  margin-top: 18px; font: inherit; font-size: 17px; color: var(--paper); background: var(--ink);
+  margin-top: 18px; font: inherit; font-size: 11pt; color: var(--paper); background: var(--ink);
   border: 0; padding: 7px 18px; cursor: pointer;
 }
 form button:hover { background: var(--link); }
@@ -173,7 +173,7 @@ form button:hover { background: var(--link); }
 /* ---------- Footer ---------- */
 footer {
   margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule);
-  font-size: 15px; line-height: 1.5; color: var(--soft);
+  font-size: 11pt; line-height: 1.5; color: var(--soft);
 }
 footer a, footer a:visited { color: var(--soft); }
 footer a:hover { color: var(--link); }
@@ -182,7 +182,7 @@ footer .links a { display: inline-flex; }
 footer .links svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 footer .links svg.solid { fill: currentColor; stroke: none; }
 .visits { display: block; margin-top: 6px; }
-.visit-flags { display: block; margin-top: 3px; font-size: 14px; word-spacing: 2px; }
+.visit-flags { display: block; margin-top: 3px; font-size: 11pt; word-spacing: 2px; }
 /* A link people never see and well-behaved browsers never follow. Crawlers do. */
 .trap { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
@@ -192,16 +192,15 @@ footer .links svg.solid { fill: currentColor; stroke: none; }
 .peek[hidden] { display: none; }
 .peek img { display: block; width: 100%; height: auto; border-radius: 4px; }
 .peek span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
-  margin: 6px 2px 2px; font-size: 13px; line-height: 1.4; color: var(--soft); }
+  margin: 6px 2px 2px; font-size: 11pt; line-height: 1.4; color: var(--soft); }
 
 /* The big plate (you have to know how to ask for it). */
 .bigplate { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--paper) 88%, transparent); cursor: pointer; }
 .bigplate canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bigplate p { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; font-style: italic; color: var(--soft); font-size: 15px; }
+.bigplate p { position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; font-style: italic; color: var(--soft); font-size: 11pt; }
 
 /* ---------- Small screens: the rail becomes a header ---------- */
 @media (max-width: 820px) {
-  body { font-size: 17px; }
   .page { display: block; padding: 26px 20px 32px; }
   .rail {
     position: static; display: grid; grid-template-columns: 1fr;
@@ -210,9 +209,9 @@ footer .links svg.solid { fill: currentColor; stroke: none; }
   .rail .name { grid-column: 1; margin-bottom: 8px; }
   .rail nav { grid-column: 1; flex-direction: row; flex-wrap: wrap; gap: 2px 16px; margin: 0; }
   .tools { grid-column: 1 / -1; margin-top: 10px; }
-  h1 { font-size: 27px; }
-  h2 { font-size: 20.5px; margin-top: 38px; }
-  .lede { font-size: 18.5px; }
+  h1 { font-size: 18pt; }
+  h2 { font-size: 11pt; margin-top: 38px; }
+  .lede { font-size: 11pt; }
   .log li { grid-template-columns: 92px 1fr; }
   .portrait { width: 116px; height: 116px; margin-left: 18px; }
   footer { margin-top: 48px; }
