@@ -29,6 +29,11 @@ MODES = {"index.html": "3,5", "writing.html": "2,5", "work.html": "4,7", "ideas.
          "reading.html": "2,3", "puzzles.html": "5,8", "quotes.html": "1,6",
          "contact.html": "3,4", "404.html": "7,8", "1729.html": "1,7"}
 
+SITE = "https://jainojas.com"
+PAGES_SEEN = []
+PERSON = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Ojas Jain","url":"https://jainojas.com/","alumniOf":"Indian Institute of Technology Bombay","jobTitle":"Founder, Comsync","sameAs":["https://github.com/MaximusStupidus","https://x.com/ozzajj","https://www.linkedin.com/in/ojas-jain-iit"]}</script>
+"""
+
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +41,7 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 {desc}<meta name="author" content="Ojas Jain">
-{robots}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{robots}{seo}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
@@ -124,7 +129,20 @@ def stamp(path):
             b = b % 8 + 1
         mode = f"{a},{b}"
 
-    out = (HEAD.format(title=title, desc=desc, robots=robots, v=VERSION, mode=mode)
+    url = SITE + ("/" if str(rel) == "index.html" else "/" + rel.as_posix())
+    seo = ""
+    if not robots:
+        kind = "article" if top in ("posts", "notes", "poems") else "website"
+        seo = (f'<link rel="canonical" href="{url}">\n'
+               f'<meta property="og:title" content="{title.replace(" - Ojas Jain", "")}">\n'
+               + (f'<meta property="og:description" content="{d.group(1)}">\n' if d else "")
+               + f'<meta property="og:url" content="{url}">\n<meta property="og:type" content="{kind}">\n'
+               '<meta property="og:site_name" content="Ojas Jain">\n<meta name="twitter:card" content="summary">\n'
+               '<meta name="twitter:creator" content="@ozzajj">\n')
+        if str(rel) == "index.html":
+            seo += PERSON
+        PAGES_SEEN.append(url)
+    out = (HEAD.format(title=title, desc=desc, robots=robots, seo=seo, v=VERSION, mode=mode)
            + RAIL.format(links=links) + "<main>\n" + main + "\n</main>\n" + FOOT.format(v=VERSION))
     if out != src:
         path.write_text(out, encoding="utf-8")
@@ -140,6 +158,11 @@ def main():
         if stamp(p):
             changed += 1
             print("stamped", p.relative_to(ROOT))
+    skip = ("/404.html", "/1729.html")
+    urls = sorted(u for u in PAGES_SEEN if not u.endswith(skip))
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+    (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
     print(changed, "file(s) changed")
 
 
