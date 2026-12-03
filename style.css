@@ -177,7 +177,10 @@ footer {
 }
 footer a, footer a:visited { color: var(--soft); }
 footer a:hover { color: var(--link); }
-footer .links a { margin-right: 14px; }
+footer .links { display: flex; gap: 16px; align-items: center; }
+footer .links a { display: inline-flex; }
+footer .links svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+footer .links svg.solid { fill: currentColor; stroke: none; }
 .visits { display: block; margin-top: 6px; }
 .visit-flags { display: block; margin-top: 3px; font-size: 14px; word-spacing: 2px; }
 /* A link people never see and well-behaved browsers never follow. Crawlers do. */
