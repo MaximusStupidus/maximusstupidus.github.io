@@ -47,7 +47,7 @@
 <p>Indic scripts cost far more tokens than English to convey the same semantic meaning.</p>
 <p>We measured it on a parallel sentence, "Artificial intelligence is changing how businesses talk to their customers.", in English, Hindi and Telugu :</p>
 <table class="nums">
-<tr><th>Sentence</th><th>GPT-4 tokenizer (cl100k_base)</th><th>GPT-4o tokenizer (o200k_base)</th></tr>
+<tr><th>Sentence</th><th>GPT-4 tokenizer</th><th>GPT-4o tokenizer</th></tr>
 <tr><td>English</td><td>12</td><td>11</td></tr>
 <tr><td>Hindi (Devanagari) : कृत्रिम बुद्धिमत्ता इस बात को बदल रही है कि व्यवसाय अपने ग्राहकों से कैसे बात करते हैं।</td><td>86 (7.2x)</td><td>24 (2.2x)</td></tr>
 <tr><td>Telugu : కృత్రిమ మేధస్సు వ్యాపారాలు తమ కస్టమర్లతో మాట్లాడే విధానాన్ని మారుస్తోంది.</td><td>131 (10.9x)</td><td>28 (2.5x)</td></tr>
@@ -55,91 +55,47 @@
 <p>2 observations :</p>
 <p>1. Telugu fragments harder than Devanagari for equal meaning, because its conjunct-heavy script breaks into more subword and byte tokens.</p>
 <p>2. o200k narrowed the gap from ~10x to ~2.5x, but did not close it.</p>
-<p>One sentence is a small sample, so in this note I widen it to 20 sentences, run it across more tokenizers, look inside the tokenizer for the reason, and then work out what it does to the bill and the response time of a voice agent. The script and the sentences are linked at the end so anyone can rerun it.</p>
-
-<h2>Twenty banking sentences</h2>
-<p>At Comsync the AI speaks Hindi or English with people who sell for banks and insurers, so I built the wider set from that world : 20 lines of the kind a bank or insurer's voice agent says on a call. A greeting, the recording disclosure, a home loan EMI reminder with an amount and a date, an OTP instruction, a policy renewal, a request to repeat, a handover. Each line is in English, Hindi and Telugu, and amounts and dates are digits in all three.</p>
-<p>On the GPT-4 tokenizer :</p>
-<table class="nums">
-<tr><th>Language</th><th>Characters</th><th>UTF-8 bytes per character</th><th>Tokens</th><th>Tokens per character</th><th>x English</th></tr>
-<tr><td>English</td><td>1,113</td><td>1.00</td><td>253</td><td>0.23</td><td>1.00</td></tr>
-<tr><td>Hindi</td><td>1,044</td><td>2.57</td><td>1,048</td><td>1.00</td><td>4.14</td></tr>
-<tr><td>Telugu</td><td>1,071</td><td>2.67</td><td>1,830</td><td>1.71</td><td>7.23</td></tr>
-</table>
-<p>And on the GPT-4o tokenizer, same text :</p>
-<table class="nums">
-<tr><th>Language</th><th>Tokens</th><th>Tokens per character</th><th>UTF-8 bytes per token</th><th>x English</th></tr>
-<tr><td>English</td><td>253</td><td>0.23</td><td>4.40</td><td>1.00</td></tr>
-<tr><td>Hindi</td><td>350</td><td>0.34</td><td>7.67</td><td>1.38</td></tr>
-<tr><td>Telugu</td><td>459</td><td>0.43</td><td>6.23</td><td>1.81</td></tr>
-</table>
-<p>All three versions are about the same length in characters, and the token counts are nowhere near each other. The ratios on everyday banking lines are lower than on the single sentence (4.1x for Hindi here against 7.2x), since digits and short common words cost about the same in every language. The pattern is the same though : Telugu costs more than Hindi, Hindi costs more than English, and the newer tokenizer brings both much closer without making them equal.</p>
+<p>The sentence says the same thing in all three rows. The information is identical and so is the listener's experience of it. Every difference in that table is made inside the tokenizer, before the model has done any thinking at all.</p>
 
 <h2>Why the words shatter</h2>
-<p>tiktoken, OpenAI's tokenizer library, describes itself as "a fast BPE tokeniser". Byte-pair encoding starts from the raw bytes of the text. Both vocabularies have exactly 256 single-byte tokens at the bottom, and every other token is a merge of two smaller ones that occurred together often in the training text. A frequent English word like "customers" has been merged all the way up into one token. Text the training data rarely contained stays near the byte level. OpenAI's own rule of thumb is that a token is about 4 bytes, and English in my set comes out at 4.40.</p>
-<p>Now look at what an Indian script hands to that process. UTF-8 spends one byte on a code point up to U+007F, two up to U+07FF, and three from U+0800 to U+FFFF. Devanagari sits at U+0900 to U+097F and Telugu at U+0C00 to U+0C7F. So every letter in these scripts is 3 bytes before any tokenizer sees it. (The bytes per character column above shows about 2.6 and not 3 because spaces, digits and punctuation are still 1 byte.)</p>
-<p>The letters are also not the unit a reader sees. In Unicode a vowel sign (matra) is its own code point stored after the consonant, and a conjunct is spelled as consonant, virama, consonant, with the joined shape left to the font. ग्राहकों ("customers") looks like three units and is 8 code points, 24 bytes. The Telugu కస్టమర్లతో ("with customers") has two conjuncts in it and is 10 code points, 30 bytes.</p>
-<p>Here is what the two tokenizers do with those words :</p>
-<table class="nums">
-<tr><th>Word</th><th>Bytes</th><th>GPT-4 tokens</th><th>GPT-4o tokens</th></tr>
-<tr><td>customers</td><td>9</td><td>1</td><td>1</td></tr>
-<tr><td>ग्राहकों</td><td>24</td><td>8</td><td>3</td></tr>
-<tr><td>కస్టమర్లతో</td><td>30</td><td>20</td><td>5</td></tr>
-</table>
-<p>Two things inside the tokenizer produce this.</p>
-<p>The first is the chunking. Before any merging, tiktoken cuts the text into chunks with a regular expression, and a merge can never cross a chunk boundary. In cl100k_base a chunk is a run of Unicode letters with at most one other character in front. Matras and viramas are classed as marks, not letters, so each one ends the run. ग्राहकों is cut into 4 chunks before the merge table is even consulted, and so is కస్టమర్లతో, with a cut at each of its two viramas. This is the conjunct effect seen from inside : the more viramas and vowel signs a script packs into a word, the more pieces the word is in before merging starts. My Telugu set carries 397 of these marks against 303 in the Hindi set. The o200k_base pattern adds the mark class to the letter runs, and both words become a single chunk. Over the whole Hindi set that is 513 chunks on the older tokenizer and 251 on the newer one, for 211 words.</p>
-<p>The second is how much of the vocabulary each script got. I counted the vocabulary entries that decode to text in each script. cl100k_base has 23 for Devanagari and none for Telugu, out of about 100,000. So on the GPT-4 tokenizer Hindi averages one token per character, while Telugu averages 1.7 : twenty tokens for ten Telugu code points means each letter is being cut into a 2-byte piece and a 1-byte piece. o200k_base has 3,963 entries for Devanagari and 1,296 for Telugu, out of 200,000.</p>
-<p>OpenAI published the same direction when GPT-4o launched in May 2024 : 3.5x fewer tokens for Telugu, 2.9x for Hindi, 1.1x for English. The gap that is left shows up in the tokens per character column. A token covers about 4.4 characters of English, about 3 of Hindi and about 2.3 of Telugu.</p>
+<p>A tokenizer never sees letters. It sees bytes. <a href="https://github.com/openai/tiktoken">tiktoken</a>, the library OpenAI's models use, is a byte-pair encoder : it starts with 256 tokens, one for each possible byte, and every other token in the vocabulary is two smaller ones glued together because they kept turning up side by side in the training text. English turned up a lot. So "customers" got glued all the way up, and today it is 1 token for 9 bytes. Across English text a token works out to about 4 bytes.</p>
+<p>Hindi and Telugu start further back. <a href="https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/">UTF-8</a> gives a Latin letter 1 byte and gives every Devanagari or Telugu letter 3. And what looks like one letter on the page often isn't one. <a href="https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-12/">Unicode</a> stores a vowel sign as its own character after the consonant, and it spells a conjunct as consonant, virama, consonant &amp; leaves the joined shape to the font. Take the Telugu word in that sentence, కస్టమర్లతో, "with customers". It has two conjuncts in it. To the computer it is 10 characters and 30 bytes.</p>
+<p>On the GPT-4 tokenizer those 30 bytes become 20 tokens. The Hindi ग्राहकों, 24 bytes, becomes 8.</p>
+<p>Two things inside the tokenizer do this. Before it merges anything, tiktoken cuts the text into chunks with <a href="https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py">a regular expression</a>, and no token can cross a cut. The GPT-4 pattern treats a chunk as a run of letters. Vowel signs and viramas are classed as marks, so every one of them ends the run. కస్టమర్లతో is in 4 pieces before the vocabulary is even consulted, with a cut at each virama. A script that packs more conjuncts and vowel signs into its words gets cut more often, and Telugu packs more : across the 20 sentences I come to below, the Telugu carries 397 of these marks where the same lines in Hindi carry 303.</p>
+<p>Then there is the vocabulary itself. Of about 100,000 entries in the GPT-4 tokenizer, 23 are Devanagari text. For Telugu there are none, not even the single letters. So each Telugu letter gets paid for twice, as a 2-byte token and then a 1-byte token, which is exactly how 10 characters turn into 20 tokens. Hindi, with its couple of dozen entries, averages one token per character.</p>
+<p>The GPT-4o tokenizer changed both things. Its pattern keeps the marks inside the word, so కస్టమర్లతో arrives as one chunk, and its 200,000 entries include 3,963 for Devanagari and 1,296 for Telugu. The same Telugu word is now 5 tokens and ग्राहकों is 3. OpenAI's own <a href="https://openai.com/index/hello-gpt-4o/">launch note</a> put the saving at 3.5x for Telugu and 2.9x for Hindi. "customers" is still 1 token, and that is the gap that remains.</p>
 
-<h2>Other tokenizers</h2>
-<p>I ran the same 20 sentences through the open tokenizers that download from Hugging Face without a login. Google's Gemma and Meta's Llama need one, so they are not here.</p>
+<h2>A vocabulary is a budget</h2>
+<p>One sentence about AI is not what a voice agent says all day. At Comsync the AI speaks Hindi or English with people who sell for banks and insurers, so I took 20 lines from that world - a greeting, an EMI reminder with an amount and a date, an OTP warning, a policy renewal - in English, Hindi and Telugu, and counted them on every tokenizer I could load. The three versions are nearly the same length, between 1,044 and 1,113 characters each. The <a href="/notes/data/tokenizer-costs/sentences.json">sentences</a>, the <a href="/notes/data/tokenizer-costs/measure.py">script</a> and its <a href="/notes/data/tokenizer-costs/results.json">output</a> are there to rerun.</p>
 <table class="nums">
-<tr><th>Language</th><th>Qwen2.5</th><th>DeepSeek-V3</th><th>Mistral 7B v0.1</th><th>Mistral Nemo</th><th>Sarvam-1</th></tr>
-<tr><td>English</td><td>264</td><td>250</td><td>278</td><td>271</td><td>290</td></tr>
-<tr><td>Hindi</td><td>981</td><td>637</td><td>1,096</td><td>439</td><td>303</td></tr>
-<tr><td>Telugu</td><td>1,610</td><td>854</td><td>1,853</td><td>570</td><td>348</td></tr>
-<tr><td>Hindi, x English</td><td>3.72</td><td>2.55</td><td>3.94</td><td>1.62</td><td>1.04</td></tr>
-<tr><td>Telugu, x English</td><td>6.10</td><td>3.42</td><td>6.67</td><td>2.10</td><td>1.20</td></tr>
+<tr><th>Tokenizer</th><th>English</th><th>Hindi</th><th>Telugu</th></tr>
+<tr><td>GPT-4 (cl100k_base)</td><td>253</td><td>1,048 (4.1x)</td><td>1,830 (7.2x)</td></tr>
+<tr><td>Mistral 7B v0.1</td><td>278</td><td>1,096 (3.9x)</td><td>1,853 (6.7x)</td></tr>
+<tr><td>Qwen2.5</td><td>264</td><td>981 (3.7x)</td><td>1,610 (6.1x)</td></tr>
+<tr><td>DeepSeek-V3</td><td>250</td><td>637 (2.5x)</td><td>854 (3.4x)</td></tr>
+<tr><td>Mistral Nemo</td><td>271</td><td>439 (1.6x)</td><td>570 (2.1x)</td></tr>
+<tr><td>GPT-4o (o200k_base)</td><td>253</td><td>350 (1.4x)</td><td>459 (1.8x)</td></tr>
+<tr><td>Sarvam-1</td><td>290</td><td>303 (1.04x)</td><td>348 (1.2x)</td></tr>
 </table>
-<p>Three more gave totals identical to ones already shown : Microsoft's Phi-4 matches cl100k_base in all three languages, OpenAI's open gpt-oss matches o200k_base, and Sarvam-M matches Mistral Nemo. So "the GPT-4 tokenizer" is not history. Open models still ship it, or something that behaves like it (Qwen2.5, Mistral 7B).</p>
-<p>Telugu costs more than Hindi on every one of them. Sarvam-1, built in India for Indian languages, is the only one where Hindi (303) costs about the same as its own English (290), and Telugu is within 1.2x. It pays for that with the most expensive English in the table. A vocabulary is a fixed budget, and each of these columns is a record of who it was spent on.</p>
+<p>Everyday lines are kinder than the AI sentence, because digits and short common words cost about the same everywhere. The order never changes though. Telugu costs more than Hindi on every row.</p>
+<p>The old vocabulary has not gone anywhere either. Phi-4 gave exactly the GPT-4 counts, line for line, and Qwen2.5 and Mistral 7B land close to it. These are the models you would pick to self-host and save money. A model that is cheaper per token can be the dearer one per sentence of Telugu.</p>
+<p>The last row is the one I keep looking at. Sarvam-1 was built for Indian languages, and Hindi costs it 303 tokens against 290 for its own English. On that row the gap is nearly gone. But its English is the most expensive in the table. A vocabulary has a fixed number of slots, and each row is a record of who they were given to.</p>
 
 <h2>What it does to a voice agent</h2>
 <p>Why it matters for conversational AI: token count drives latency, per-token cost, and context-window usage at the same time. The same reply in Telugu on an older-tokenizer model can be several times slower and costlier than in English, for identical information.</p>
-<p>Take one concrete reply, three sentences from the set : "Your health insurance policy is due for renewal on 15 March. The renewal premium is 12,500 rupees including taxes. If you renew before the due date, your coverage will continue without a break."</p>
-<p>OpenAI's pricing page, as fetched on 3 December 2026, lists gpt-4o at $2.50 per million input tokens and $10.00 per million output tokens, and tiktoken maps gpt-4o to o200k_base. For speed I have assumed a flat 50 output tokens per second, so scale that column to whatever your model does.</p>
-<table class="nums">
-<tr><th>Tokenizer</th><th>Language</th><th>Tokens</th><th>Seconds at 50 tokens/s</th><th>Output cost per million replies</th></tr>
-<tr><td>o200k_base</td><td>English</td><td>42</td><td>0.84</td><td>$420</td></tr>
-<tr><td>o200k_base</td><td>Hindi</td><td>66</td><td>1.32</td><td>$660</td></tr>
-<tr><td>o200k_base</td><td>Telugu</td><td>72</td><td>1.44</td><td>$720</td></tr>
-<tr><td>cl100k_base</td><td>Hindi</td><td>181</td><td>3.62</td><td>$1,810</td></tr>
-<tr><td>cl100k_base</td><td>Telugu</td><td>282</td><td>5.64</td><td>$2,820</td></tr>
-</table>
-<p>The arithmetic for the Hindi row : 66 tokens x $10.00 / 1,000,000 = $0.00066 a reply, or $660 per million replies, against $420 for the same information in English. That is 1.57x, and Telugu is 1.71x. The last two rows price the older tokenizer at the same $10.00, to isolate the tokenizer : Hindi would be 4.3x English and Telugu 6.7x.</p>
-<p>Latency is where a voice agent feels it. The speech engine can start once the first sentence exists. That sentence is 13 tokens in English, 21 in Hindi and 22 in Telugu on o200k_base, so 0.26, 0.42 and 0.44 seconds at 50 tokens per second. On cl100k_base the Hindi first sentence is 57 tokens and the Telugu one 79, which is 1.1 and 1.6 seconds of silence on a phone line before speech synthesis has even begun.</p>
-<p>Context is the third bill. A chat model is sent the conversation so far on every turn. If the agent speaks all 20 lines of the set in one call, by the last line it has re-sent 2,485 tokens of its own earlier lines in English, 3,467 in Hindi and 4,431 in Telugu on o200k_base (10,231 and 17,955 on cl100k_base). That counts only the agent's side, with no system prompt and no customer speech. Put another way, gpt-4o's 128,000-token window holds the full 20-line script 505 times in English, 365 times in Hindi and 278 times in Telugu.</p>
-
-<h2>What I take from it</h2>
-<p>On a current OpenAI model the penalty for this kind of speech is roughly 1.4x for Hindi and 1.8x for Telugu. That is small enough to forget and large enough to move a cost model, more so because output tokens are the expensive ones and the agent's speech is all output.</p>
-<p>The 4x to 7x numbers are still live wherever an older vocabulary is : several open models you might self-host to save money, and anything fine-tuned on top of them. A cheaper model per token can be the dearer model per sentence of Telugu.</p>
-<p>And the ratio belongs to the language, the script, the phrasing and the vocabulary together, so the number to trust is the one counted on your own scripts. It takes a few minutes.</p>
+<p>Take one reply from the set : "Your health insurance policy is due for renewal on 15 March. The renewal premium is 12,500 rupees including taxes. If you renew before the due date, your coverage will continue without a break." On the GPT-4o tokenizer that is 42 tokens in English, 66 in Hindi &amp; 72 in Telugu. gpt-4o is <a href="https://developers.openai.com/api/docs/pricing">listed</a> at $10.00 per million output tokens as of 3 December 2026, so a million of these replies cost $420 in English, $660 in Hindi and $720 in Telugu. Put the older tokenizer on the same price and the Hindi reply is 181 tokens, $1,810 a million. The Telugu one is 282 tokens and $2,820.</p>
+<p>Cost you can absorb. Latency the caller hears. A speech engine can start talking once the first sentence exists, so the wait is however long the model takes to write that sentence. Say it writes 50 tokens a second. The first sentence of that reply is 13 tokens in English, which is 0.26 seconds. In Telugu on the GPT-4o tokenizer it is 22 tokens, 0.44 seconds. In Telugu on the older one it is 79 tokens : 1.6 seconds of dead air on a phone line before a single word is spoken.</p>
+<p>The conversation so far also goes back to the model on every turn, so the same multiple eats the context. gpt-4o's <a href="https://developers.openai.com/api/docs/models/gpt-4o">128,000-token window</a> holds my 20-line script 505 times in English and 278 times in Telugu.</p>
+<p>So on a current OpenAI model, Hindi costs about 1.4x and Telugu about 1.8x for this kind of speech, and all of it lands on output tokens, which are the expensive ones. On an older vocabulary it is 4x to 7x. The number moves with the script, the phrasing and the vocabulary, so count it on your own lines before you pick a model. It takes a few minutes.</p>
 <p>For multilingual systems, tokenizer choice is a latency and cost decision, not an implementation detail.</p>
-
-<h2>Run it yourself</h2>
-<p>Everything above comes from one script : <a href="/notes/data/tokenizer-costs/measure.py">measure.py</a>, reading <a href="/notes/data/tokenizer-costs/sentences.json">sentences.json</a> (the original sentence and the 20 parallel ones). The output is in <a href="/notes/data/tokenizer-costs/results.json">results.json</a>. It needs Python with tiktoken, and transformers for the open tokenizers. I ran it on 3 December 2026 with tiktoken 0.14.0. Characters are counted as Unicode code points.</p>
 
 <h2>Sources</h2>
 <ul>
-<li><a href="https://github.com/openai/tiktoken">openai/tiktoken</a> - README ("a fast BPE tokeniser", a token is about 4 bytes on average).</li>
-<li><a href="https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py">tiktoken_ext/openai_public.py</a> - the chunking patterns for cl100k_base and o200k_base.</li>
-<li><a href="https://github.com/openai/tiktoken/blob/main/tiktoken/model.py">tiktoken/model.py</a> - which model uses which encoding (gpt-4 and gpt-3.5-turbo: cl100k_base; gpt-4o, gpt-4.1, gpt-5: o200k_base).</li>
-<li><a href="https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/">The Unicode Standard 16.0, chapter 3</a> - UTF-8 encoding form, tables 3-6 and 3-7 (bytes per code point range).</li>
-<li><a href="https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-12/">The Unicode Standard 16.0, chapter 12</a> - the Devanagari and Telugu blocks, virama, dependent vowel signs, conjuncts.</li>
-<li><a href="https://openai.com/index/hello-gpt-4o/">OpenAI, Hello GPT-4o</a> (13 May 2024) - token reductions by language for the new tokenizer.</li>
-<li><a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a> and the <a href="https://developers.openai.com/api/docs/models/gpt-4o">gpt-4o model page</a>, fetched 3 December 2026 - $2.50 input, $10.00 output per million tokens, 128,000-token context window.</li>
-<li><a href="https://huggingface.co/sarvamai/sarvam-1">Sarvam-1 model card</a> - the Indian languages it is built for.</li>
-<li>Tokenizers loaded from Hugging Face : <a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct">Qwen2.5</a>, <a href="https://huggingface.co/deepseek-ai/DeepSeek-V3">DeepSeek-V3</a>, <a href="https://huggingface.co/mistralai/Mistral-7B-v0.1">Mistral 7B v0.1</a>, <a href="https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407">Mistral Nemo</a>, <a href="https://huggingface.co/microsoft/phi-4">Phi-4</a>, <a href="https://huggingface.co/openai/gpt-oss-20b">gpt-oss</a>, <a href="https://huggingface.co/sarvamai/sarvam-m">Sarvam-M</a>.</li>
+<li><a href="https://github.com/openai/tiktoken">openai/tiktoken</a> - the BPE tokenizer, and the chunking patterns in <a href="https://github.com/openai/tiktoken/blob/main/tiktoken_ext/openai_public.py">openai_public.py</a>.</li>
+<li>The Unicode Standard 16.0, <a href="https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/">chapter 3</a> (UTF-8 byte lengths) and <a href="https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-12/">chapter 12</a> (virama, vowel signs, conjuncts).</li>
+<li><a href="https://openai.com/index/hello-gpt-4o/">OpenAI, Hello GPT-4o</a> (13 May 2024) - token savings by language.</li>
+<li><a href="https://developers.openai.com/api/docs/pricing">OpenAI API pricing</a> and the <a href="https://developers.openai.com/api/docs/models/gpt-4o">gpt-4o model page</a>, as on 3 December 2026.</li>
+<li>Open tokenizers, from Hugging Face : <a href="https://huggingface.co/sarvamai/sarvam-1">Sarvam-1</a>, <a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct">Qwen2.5</a>, <a href="https://huggingface.co/deepseek-ai/DeepSeek-V3">DeepSeek-V3</a>, <a href="https://huggingface.co/mistralai/Mistral-7B-v0.1">Mistral 7B v0.1</a>, <a href="https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407">Mistral Nemo</a>, <a href="https://huggingface.co/microsoft/phi-4">Phi-4</a>.</li>
 </ul>
 <p class="source">A shorter version was first posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_heres-why-your-multilingual-voice-agent-share-7469606342903840769-rDgj">LinkedIn</a>.</p>
 </article>
