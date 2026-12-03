@@ -75,8 +75,22 @@
 
   // ---- 1. the plate: the whole page is the plate, the sand lies behind the text ----
   var canvas = doc.querySelector("canvas.sand"), note = doc.querySelector(".note"), plate = null;
-  var modeEl = doc.querySelector(".mode");
-  function say(m, n) { if (modeEl) modeEl.textContent = "mode " + m + ", " + n; }
+  var mini = note && note.querySelector("canvas"), last = null;
+  // The button is the plate in miniature: it shows the figure for the mode now ringing.
+  function say(m, n) {
+    last = [m, n];
+    if (note) note.title = "Sand on a vibrating plate, mode (" + m + ", " + n + "). Click for another.";
+    if (!mini || !mini.getContext) return;
+    var g = mini.getContext("2d"), s = mini.width, im = g.createImageData(s, s), P = Math.PI;
+    var c = getComputedStyle(note).color.match(/[\d.]+/g) || [80, 80, 80];
+    for (var y = 0; y < s; y++) for (var x = 0; x < s; x++) {
+      var u = (x + 0.5) / s, v = (y + 0.5) / s;
+      var f = Math.cos(n * P * u) * Math.cos(m * P * v) - Math.cos(m * P * u) * Math.cos(n * P * v);
+      var a = Math.max(0, 1 - Math.abs(f) / 0.22), i = (y * s + x) * 4;
+      im.data[i] = +c[0]; im.data[i + 1] = +c[1]; im.data[i + 2] = +c[2]; im.data[i + 3] = 255 * a;
+    }
+    g.putImageData(im, 0, 0);
+  }
   function ring(m, n) { if (!plate) return; plate.ring(m, n); say(m, n); }
   if (canvas && canvas.getContext) {
     var want = (doc.body.getAttribute("data-mode") || "").split(",").map(Number);
@@ -106,7 +120,7 @@
       var next = isDark() ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("theme", next); } catch (e) {}
-      label(); if (plate) plate.draw();
+      label(); if (plate) plate.draw(); if (last) say(last[0], last[1]);
     });
   }
 

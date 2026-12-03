@@ -83,7 +83,7 @@ canvas.sand { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -
 .lamp .sun { display: none; }
 .lamp.dark .sun { display: block; }
 .lamp.dark .moon { display: none; }
-.mode { font-size: 13px; font-style: italic; color: var(--soft); }
+.note canvas { width: 30px; height: 30px; display: block; border-radius: 4px; }
 
 /* ---------- Type ---------- */
 h1 { font-size: 31px; line-height: 1.18; font-weight: 700; letter-spacing: -0.012em; margin: 0 0 16px; }

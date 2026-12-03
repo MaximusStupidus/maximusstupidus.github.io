@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"counter", "tools", ".git", "node_modules"}
-VERSION = "8"
+VERSION = "9"
 
 NAV = [("Writing", "/writing.html"), ("Work", "/work.html"), ("About", "/cv.html"),
        ("Reading", "/reading.html"), ("Puzzles", "/puzzles.html"),
@@ -60,9 +60,8 @@ RAIL = """<header class="rail">
 {links}
   </nav>
   <div class="tools">
-    <button class="note" type="button" aria-label="Change the sand pattern" title="Sand on a vibrating plate. Click for another pattern."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9c5 0 4 6 9 6s4-6 9-6M9 3c0 5 6 4 6 9s-6 4-6 9"/></svg></button>
+    <button class="note" type="button" aria-label="Change the sand pattern" title="Sand on a vibrating plate. Click for another pattern."><canvas width="60" height="60" aria-hidden="true"></canvas></button>
     <button class="lamp" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-    <span class="mode" aria-live="polite"></span>
   </div>
 </header>
 """
