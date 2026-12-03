@@ -14,18 +14,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"counter", "tools", ".git", "node_modules"}
-VERSION = "14"
+VERSION = "15"
 
-NAV = [("Writing", "/writing.html"), ("Work", "/work.html"), ("About", "/cv.html"),
+NAV = [("Writing", "/writing.html"), ("Work", "/work.html"), ("Ideas", "/ideas.html"), ("About", "/cv.html"),
        ("Reading", "/reading.html"), ("Puzzles", "/puzzles.html"),
        ("Quotes", "/quotes.html"), ("Contact", "/contact.html")]
 
 SECTION = {  # which nav entry lights up for which file or folder
     "writing.html": "Writing", "posts": "Writing", "notes": "Writing", "poems": "Writing",
-    "work.html": "Work", "cv.html": "About", "reading.html": "Reading",
+    "work.html": "Work", "ideas.html": "Ideas", "cv.html": "About", "reading.html": "Reading",
     "puzzles.html": "Puzzles", "quotes.html": "Quotes", "contact.html": "Contact",
 }
-MODES = {"index.html": "3,5", "writing.html": "2,5", "work.html": "4,7", "cv.html": "1,4",
+MODES = {"index.html": "3,5", "writing.html": "2,5", "work.html": "4,7", "ideas.html": "2,7", "cv.html": "1,4",
          "reading.html": "2,3", "puzzles.html": "5,8", "quotes.html": "1,6",
          "contact.html": "3,4", "404.html": "7,8", "1729.html": "1,7"}
 

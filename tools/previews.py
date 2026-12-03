@@ -6,7 +6,7 @@ import hashlib, json, re, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image
 
-PAGES = ["index.html", "work.html", "cv.html", "reading.html"]
+PAGES = ["index.html", "work.html", "ideas.html", "cv.html", "reading.html"]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 out = Path("images/previews"); out.mkdir(parents=True, exist_ok=True)
 mapping = json.loads(Path("previews.json").read_text()) if Path("previews.json").exists() else {}
