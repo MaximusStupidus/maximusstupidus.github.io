@@ -75,14 +75,15 @@
 
   // ---- 1. the plate: the whole page is the plate, the sand lies behind the text ----
   var canvas = doc.querySelector("canvas.sand"), note = doc.querySelector(".note"), plate = null;
-  function say(m, n) { if (note) note.textContent = "Sand on a vibrating plate, mode (" + m + ", " + n + ")"; }
+  var modeEl = doc.querySelector(".mode");
+  function say(m, n) { if (modeEl) modeEl.textContent = "mode " + m + ", " + n; }
   function ring(m, n) { if (!plate) return; plate.ring(m, n); say(m, n); }
   if (canvas && canvas.getContext) {
     var want = (doc.body.getAttribute("data-mode") || "").split(",").map(Number);
     if (!(want[0] > 0 && want[1] > 0 && want[0] !== want[1])) want = pickMode();
     var area = window.innerWidth * window.innerHeight;
     plate = new Plate(canvas, Math.max(6000, Math.min(34000, Math.round(area / 48))));
-    plate.alpha = 0.3;
+    plate.alpha = 0.13;
     plate.size();
     ring(want[0], want[1]);
     if (note) note.addEventListener("click", function () { var p = pickMode([plate.m, plate.n]); ring(p[0], p[1]); });
@@ -94,11 +95,15 @@
 
   // ---- 2. the lamp ----
   var lamp = doc.querySelector(".lamp");
-  function label() { if (lamp) lamp.textContent = root.getAttribute("data-theme") === "dark" ? "Lights on" : "Lights off"; }
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  function label() { if (lamp) { lamp.classList.toggle("dark", isDark()); lamp.title = isDark() ? "Lights on" : "Lights off"; } }
   if (lamp) {
     label();
     lamp.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      var next = isDark() ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try { localStorage.setItem("theme", next); } catch (e) {}
       label(); if (plate) plate.draw();

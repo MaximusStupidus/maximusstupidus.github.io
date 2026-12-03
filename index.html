@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=7">
+<link rel="stylesheet" href="/style.css?v=8">
 <script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
 <body data-mode="3,5">
@@ -33,20 +33,22 @@
     <a href="/quotes.html">Quotes</a>
     <a href="/contact.html">Contact</a>
   </nav>
-  <button class="note" type="button" title="The pattern behind this page. Sand settles where the plate stands still. Click for another note."></button>
-  <button class="lamp" type="button">Lights off</button>
+  <div class="tools">
+    <button class="note" type="button" aria-label="Change the sand pattern" title="Sand on a vibrating plate. Click for another pattern."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9c5 0 4 6 9 6s4-6 9-6M9 3c0 5 6 4 6 9s-6 4-6 9"/></svg></button>
+    <button class="lamp" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    <span class="mode" aria-live="polite"></span>
+  </div>
 </header>
 <main>
+<p class="lede">I'm Ojas. I studied mechanical engineering at IIT Bombay. I run Comsync, and I build hardware and small tools on the side.</p>
 
-<p class="lede">I'm Ojas. I trained as a mechanical engineer at IIT Bombay, and I build things: voice software for a living, hardware and small tools because I can't leave them alone.</p>
+<p>In college I worked in labs. I aligned femtosecond lasers for two years, built a camera system that shows how a machine vibrates, and wrote flight control code for the drone team.</p>
 
-<p>In college I spent most of my time in labs. I aligned femtosecond lasers for two years, built a camera system that makes the vibrations of a machine visible, and wrote flight control code for a drone team. Hence the photo.</p>
+<p>After graduating in 2025 I joined LAT Aerospace, a startup building short-takeoff aircraft in India, and built the simulator the team used to test flight control. I left that November to work full-time on <a href="https://comsync.in">Comsync</a>. We make voice AI that sales teams at Indian banks and insurers practise their pitch against. More than 15,000 people have trained on it.</p>
 
-<p>After graduating in 2025 I joined LAT Aerospace, a startup building short-takeoff aircraft in India, and built the simulator the team used to test flight control. I left that November to work full-time on <a href="https://comsync.in">Comsync</a>, where we make voice AI that frontline sales teams in Indian banks and insurers practise against, the way a pilot practises in a simulator. More than 15,000 people have trained on it.</p>
+<p>Alongside that I am building a clip-on badge that takes notes on a conversation, a meeting notes app for the Mac, and a radar for my grandmother's room that works without a camera. With two friends I am also <a href="/prior/">looking at how hardware teams test things</a>.</p>
 
-<p>Alongside that I am building a clip-on badge that takes notes on a conversation, a meeting notes app for the Mac, and a radar that keeps an eye on my grandmother's room without a camera. With two friends from the aerospace days I am also <a href="/prior/">looking at how hardware teams test things</a>.</p>
-
-<p>The <a href="/work.html">Work</a> page has all of it, including the parts that did not work. The <a href="/writing.html">Writing</a> page is where I think out loud.</p>
+<p>The <a href="/work.html">Work</a> page has all of it, including what did not work. The essays are on the <a href="/writing.html">Writing</a> page.</p>
 
 <h2>Recent writing</h2>
 <ul class="log">
@@ -77,7 +79,7 @@
   <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
 </footer>
 </div>
-<script src="/site.js?v=7" defer></script>
-<script src="/counter.js?v=7" defer></script>
+<script src="/site.js?v=8" defer></script>
+<script src="/counter.js?v=8" defer></script>
 </body>
 </html>
