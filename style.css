@@ -227,7 +227,10 @@ footer .links svg.solid { fill: currentColor; stroke: none; }
   h1 { font-size: 18pt; }
   h2 { font-size: 11pt; margin-top: 38px; }
   .lede { font-size: 11pt; }
-  .log li { grid-template-columns: 92px 1fr; }
+  .log li { display: block; margin: 0; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .log li:first-child { border-top: 0; padding-top: 4px; }
+  .log .date { display: block; font-size: 9.5pt; color: var(--soft); margin-bottom: 1px; }
+  .log .gloss { margin-top: 2px; }
   .portrait { width: 116px; height: 116px; margin-left: 18px; }
   footer { margin-top: 48px; }
 }
