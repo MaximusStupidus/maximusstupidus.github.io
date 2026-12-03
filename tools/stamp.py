@@ -41,9 +41,9 @@ HEAD = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 {desc}<meta name="author" content="Ojas Jain">
-{robots}{seo}<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="alternate icon" href="/favicon.ico?v=2" sizes="48x48">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+{robots}{seo}<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
+<link rel="alternate icon" href="/favicon.ico?v=3" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
