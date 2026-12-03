@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is intelligence? - Ojas Jain</title>
+<meta name="description" content="Notes on the future of consumer robotics: why borrowed purpose is the reason people shrug at today's AI, and what a robot in the home would need.">
+<meta name="author" content="Ojas Jain">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=7">
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-mode="3,2">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<canvas class="sand" aria-hidden="true"></canvas>
+<div class="page">
+<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+    <a href="/writing.html" aria-current="page">Writing</a>
+    <a href="/work.html">Work</a>
+    <a href="/cv.html">About</a>
+    <a href="/reading.html">Reading</a>
+    <a href="/puzzles.html">Puzzles</a>
+    <a href="/quotes.html">Quotes</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <button class="note" type="button" title="The pattern behind this page. Sand settles where the plate stands still. Click for another note."></button>
+  <button class="lamp" type="button">Lights off</button>
+</header>
+<main>
+<article>
+<h1>What is intelligence?</h1>
+<p class="post-date">December 2026. Notes on the future of consumer robotics.</p>
+
+<p>Apart from a select few humans sitting inside the big labs in Silicon Valley, a majority of the world does not know how far advanced the frontier of AI is today. Several researchers have been sounding repeated alarms on the rate of AI progress. Now, if the smartest people in Silicon Valley are sounding these alarms, why is a large part of the world unperturbed ? Most of those who hear the news believe that all of this is classic valley mania driven by economic incentives.</p>
+
+<p>Create hysteria -> jack up the price of AI stocks -> deploy the money to create more hysteria -> repeat.</p>
+
+<p>However, there are researchers with absolutely no economic incentive tied to the AI mania who are sounding alarms still. Surely out of the thousands, at least 5% of them have to be genuine ? If that is the case, then the problem is that the majority of the world is not understanding - nay - not appreciating what is happening at the frontier and what it means for humanity.</p>
+
+<p>I have been trying to work out why. My answer has less to do with AI than with what people mean when they say the word "intelligence".</p>
+
+<h2>Every alien has a purpose</h2>
+
+<p>If you ask a random person what aliens might look like, they will describe characters from E.T., or perhaps green squid-like things that hunt in packs and have come to surveil the Earth for information. Or perhaps nicer, human-like aliens living among us and studying our behaviour. The common pattern in all these descriptions is that every single alien is described as having a purpose. A purpose to study, a purpose to surveil, a purpose to threaten or even a purpose to take over. But it is there. A self-regulated determination and an objective.</p>
+
+<p>Now look at today's LLMs. They have no purpose. Their purpose is linked to what their user is driving them to do. At least the LLMs that are available to the general public are like that (I am not sure if the labs have a purposeful "agent"). And I believe this is one of the major reasons why most humans today would not consider LLMs "conscious", or "intelligent" in the most human sense of the word. The test is simple: if humanity ceased to exist tomorrow, would LLMs proliferate and build intelligence by themselves ?</p>
+
+<h2>Zero researchers or one</h2>
+
+<p>To be clear, I am not talking about RSI (recursive self-improvement). RSI and better models are also driven by researchers who are aiming for better benchmark performance, more token-efficient models, and so on.</p>
+
+<p>The argument for RSI is that once it is reached, labs won't need AI researchers, as AI will drive its own research. But what does that mean, quantitatively ? If a lab has 200 AI researchers today, does that number fall to 100 ? To 50 ? To 5 ? To 1 ? Or to 0 ? All these intervals have very different implications for what RSI actually means, and the real step jump is between 1 and 0.</p>
+
+<p>Even if only 1 researcher is required to drive research for the AI (assuming a world where we don't care about model supervision), that reality is vastly different from the one where 0 researchers are required and the AI drives itself, fully autonomously. If the second reality is the true one, then even 1,000 researchers for model supervision will not be enough, because it is implausible to contain a superhuman AI that wants something of its own. So my estimate for reality is the former. 1 researcher will always be there to prompt the superintelligent LLM : "Find ways to become more efficient". This could be set through prompts, or through RL techniques, or some third way. But the need to improve originates from the human.</p>
+
+<p>Philosophers have a name for this. A map means something only because a mapmaker and a reader agree that it does. The ink has no idea it is about a city. John Searle called this derived intentionality : the "aboutness" of a book, a map or a program is on loan from the minds that made it and use it, while a mind's own aboutness is original. Today's models sit on the loan side. Whatever goal they pursue was handed to them a moment ago, and it goes away when the conversation ends.</p>
+
+<p>So yes, AI will make some humans, the ones with unfettered access to frontier models, superhuman. Look at Levent Alpöge. In November 2026 he announced a proof of the Riemann hypothesis developed while working with an AI model and written entirely in Lean, a proof assistant, which the maintainers of Lean's mathematics library then checked. With Tristan Buckmaster he also produced a formalised proof of finite-time blowup for the Navier-Stokes equations, which has not been independently verified yet. Neither result has a full human-readable account in a journal so far, so I am holding both a little loosely. But notice where the purpose came from in each case. The model did not wake up wanting to know about the zeros of the zeta function. A mathematician did.</p>
+
+<h2>Intelligence is tied to survival</h2>
+
+<p>Which brings me to why most people don't appreciate LLMs today. To the general public, the idea of "intelligence" is intricately linked to the idea of "survival".</p>
+
+<p>Biology agrees with the general public here. In the 1970s Humberto Maturana and Francisco Varela defined a living thing as an autopoietic system : one that continuously produces the very parts that keep it going. A cell does not have its purpose assigned from outside. It has to keep rebuilding its own membrane or it stops being a cell. The philosopher Hans Jonas made the same point about metabolism. An organism is the kind of thing that must keep doing something in order to keep existing at all, and everything we call wanting, fearing and striving grows out of that one fact.</p>
+
+<p>Seen this way, the shrug makes sense. Every intelligence a person has ever met, from a street dog to a chess grandmaster, has been something with skin in the game. An LLM has none. Its existence depends on the human operating it. Turn off the data centre and nothing in the model resists, plans around it or even notices. People sense this, and they file the thing under "very good tool", whatever the benchmarks say.</p>
+
+<p>The AI of tomorrow will need the ability to seek its own survival if it is to be recognised as another life form alongside humans.</p>
+
+<h2>What this has to do with a robot in your house</h2>
+
+<p>I also think about consumer robotics. Do people really want to buy a humanoid which does everything for them ? Why is this better than having a huge amount of home automation ? What difference does a robot bring with it ?</p>
+
+<p>The usual answer is that a home is already built around the human body. The stairs, the door handles, the washing machine and the top shelf all assume two arms, two legs and a certain height. Automating a home means replacing every appliance one at a time, and a dishwasher will never fold a shirt. A humanoid is the one machine that could, in principle, use everything that is already there. That is a real argument. It is also an argument about the body, and I think the harder question is about the mind inside it.</p>
+
+<p>I was studying the Neo robot from 1X. It opened for pre-orders in October 2025 at $20,000, or $499 a month. Reviewers who tried it found that it could do very little on its own. For a chore it cannot handle, the company offers what it calls Expert Mode : a 1X employee puts on a VR headset, sees your home through the robot's cameras and drives its body to do the job. 1X says this only happens when the owner schedules it, that you can mark rooms as off limits, and that faces can be blurred.</p>
+
+<p>Apart from the fact that it is nowhere close to what it claims to do, let's say for a moment that it is. Would you be comfortable having a robot inside your house that can record you and can be teleoperated as well ?</p>
+
+<p>Look at Neo through the lens of the first half of this essay. It is the purest case of borrowed purpose I can think of. When it does not know what to do, a human being is literally placed inside it. The purpose does not come from the robot. It is piped in from an office somewhere, along with a video feed of your kitchen going the other way.</p>
+
+<p>I think the comfort with this will vary a lot by geography. But I don't think the discomfort is really about cameras. Phones have cameras. It is about whose purposes the thing in your house is serving at any given moment, and with a teleoperated robot the honest answer is that you cannot tell by looking at it.</p>
+
+<p>The only solution to this discomfort, I think, is robotic models that run completely on the premises and are fully private. No feed leaving the house and no stranger in the loop. And if nobody outside is there to supply the robot with its purpose, then some of that purpose has to live in the robot. It will need some kind of ability of wanting to "exist", of wanting to "be alive". Even the small version of this matters : a machine that keeps itself charged, avoids falling down the stairs and refuses an instruction that would break it is already more trustworthy in a home than one that needs to be rescued by a call centre.</p>
+
+<h2>The uncomfortable part</h2>
+
+<p>Here is where the two halves of this essay meet, and I have not resolved it.</p>
+
+<p>The thing I am saying a home robot needs is the exact thing the alarmed researchers are alarmed about. In 2008 Steve Omohundro argued that almost any sufficiently capable system with goals will develop a few "basic drives" as a side effect, and that self-preservation is one of them, because you cannot finish any task once you have been switched off. Safety researchers have spent the years since then trying to work out how to build systems that do not acquire that drive, or that will let go of it when asked.</p>
+
+<p>So the same property sits on both sides. Without something like a will to keep existing, the public will go on treating AI as a clever appliance, and a robot will go on needing a human hand inside it. With it, we have built the thing in the alien stories : something with a self-regulated determination and an objective.</p>
+
+<p>That, I think, is the real reason the alarms are not landing. The researchers are describing a machine with its own purpose. The public is looking at a machine with none, and correctly reporting what it sees. Both are right about the thing in front of them. The distance between the two is the distance between 1 researcher and 0.</p>
+
+<h2>Sources</h2>
+<ul>
+  <li>John Searle, <em>Intentionality</em> (1983), for original and derived intentionality. A summary is in the <a href="https://plato.stanford.edu/entries/intentionality/">Stanford Encyclopedia of Philosophy</a>.</li>
+  <li>Humberto Maturana and Francisco Varela, <em>Autopoiesis and Cognition</em> (1980). See <a href="https://en.wikipedia.org/wiki/Autopoiesis">Autopoiesis</a>.</li>
+  <li>Hans Jonas, <em>The Phenomenon of Life</em> (1966).</li>
+  <li>Steve Omohundro, <a href="https://selfawaresystems.com/wp-content/uploads/2008/01/ai_drives_final.pdf">The Basic AI Drives</a> (2008).</li>
+  <li>Terence Tao, <a href="https://terrytao.wordpress.com/2026/11/20/unforced-euler-singularity-unforced-navier-stokes-singularity-and-the-generalized-riemann-hypothesis/">Unforced Euler singularity, unforced Navier-Stokes singularity, and the Generalized Riemann Hypothesis</a> (20 November 2026).</li>
+  <li>The Washington Post, <a href="https://www.washingtonpost.com/technology/2026/11/20/using-anthropic-ai-mathematician-claims-have-solved-riemann-hypothesis/">Using Anthropic AI, mathematician claims to have solved Riemann hypothesis</a> (20 November 2026).</li>
+  <li>Engadget, <a href="https://www.engadget.com/ai/1x-neo-is-a-20000-home-robot-that-will-learn-chores-via-teleoperation-040252200.html">1X Neo is a $20,000 home robot that will learn chores via teleoperation</a>.</li>
+  <li>The Robot Report, <a href="https://www.therobotreport.com/1x-announces-pre-order-launch-neo-humanoid-robot/">1X announces pre-order launch of the Neo humanoid robot</a>.</li>
+</ul>
+</article>
+</main>
+<footer>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com">Email</a><a href="https://github.com/MaximusStupidus">GitHub</a><a href="https://x.com/ozzajj">X</a><a href="https://www.linkedin.com/in/ojas-jain-iit">LinkedIn</a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
+</footer>
+</div>
+<script src="/site.js?v=7" defer></script>
+<script src="/counter.js?v=7" defer></script>
+</body>
+</html>

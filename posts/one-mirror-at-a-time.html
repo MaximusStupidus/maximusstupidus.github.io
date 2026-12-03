@@ -39,22 +39,103 @@
 <main>
 <article>
 <h1>One mirror at a time</h1>
-<p class="post-date">15 May 2026</p>
+<p class="post-date">15 May 2026, expanded December 2026</p>
 
 <p>For almost 2 years at Indian Institute of Technology, Bombay, I worked with ultrafast femtosecond lasers at the Vibrational Spectroscopy Lab. One of the most frustrating parts of working with these high powered super dangerous can-burn-your-retina lasers was alignment.</p>
 <p>You could get everything right and still get completely wrong results because one silver-enhanced mirror was tilted by a microscopic angle.</p>
-<p>Near the source, the beam look almost fine. But after travelling through multiple optical elements, that tiny angular error would compound. By the time it reached the detector, the beam characteristics could be nowhere close to where you expected it to be.</p>
-<p>Building Comsync has started reminding me of that feeling. As we recently started working with enterprises, I realised that the product working well is only one part of the system.</p>
+<p>Near the source, the beam looks almost fine. But after travelling through multiple optical elements, that tiny angular error would compound. By the time it reached the detector, the beam characteristics could be nowhere close to where you expected it to be.</p>
+<p>Building Comsync has started reminding me of that feeling. I want to explain the physics properly first, because the comparison only means something if you know how unforgiving the lab really is. Then I will come back to enterprise deals.</p>
+
+<h2>What a femtosecond pulse is, and why you cannot just time it</h2>
+<p>A femtosecond is 10<sup>-15</sup> seconds. Light covers 299,792,458 metres in a second, so in 1 femtosecond it moves about 0.3 micrometres. A 100 fs pulse is therefore a sliver of light about 30 micrometres long, flying across the table.</p>
+<p>The laser does not emit one such pulse. It emits a steady train of them, typically 50 to 500 million every second. Take 100 million per second as a round number : the light is on for 100 fs out of every 10 nanoseconds, which is 1 part in 100,000. So a beam with a modest average power of 1 W carries roughly 100 kW at the peak of each pulse. That is one reason for the goggles. Even a few milliwatts of ordinary laser light, focused by the eye's own lens onto the retina, can do permanent damage in a fraction of a second.</p>
+<p>Now try to measure how long the pulse lasts. The obvious way is a fast photodiode and an oscilloscope. The fastest photodiodes reach bandwidths a little above 100 GHz, and the fastest real-time oscilloscopes sell at 110 GHz. The usual rule of thumb is that rise time is about 0.35 divided by bandwidth, so 100 GHz gives 3.5 picoseconds, which is 3,500 fs. The best electronics you can buy would smear a 100 fs pulse into something 35 times longer.</p>
+<p>The tutorial from Rick Trebino's group, which pioneered the modern way of doing this, puts it simply : to resolve an event you need a shorter event, and here the shortest event available is the pulse itself. So the pulse has to measure itself.</p>
+
+<h2>How an autocorrelator makes a pulse measure itself</h2>
+<p>An intensity autocorrelator does this in four steps.</p>
+<ol>
+<li>A beam splitter makes two copies of every pulse.</li>
+<li>One copy takes a detour through a delay line, a mirror sitting on a motorised stage. Moving the stage changes how far that copy travels, and so how late it arrives.</li>
+<li>Both copies are focused to the same point inside a nonlinear crystal. Ours was BBO (beta barium borate). Normally two light beams pass through each other without noticing. Inside such a crystal, when both pulses are present at the same place at the same instant, they combine into new light at twice the frequency and half the wavelength. This is second-harmonic generation. For an infrared pulse near 800 nm, the new light is violet, near 400 nm.</li>
+<li>A detector measures how much of this doubled light comes out, as the stage steps through different delays.</li>
+</ol>
+<p>When the two copies arrive together, the doubled signal is strong. Slide one copy later and the signal falls, and it falls sooner if the pulse is shorter. The width of that signal-versus-delay curve tells you the pulse duration. The detector can be slow, because it only ever reads an average brightness at each stage position. All the speed is in the geometry : time has been converted into distance, and distance is something a stage can control.</p>
+<p>Here is that conversion with the number from my setup, where the delay stage had a resolution of 1 micron. In the usual layout the light goes to the stage mirror and comes back, so the path changes by twice the stage movement.</p>
+<table class="nums">
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>Distance light travels in 1 fs</td><td>0.3 &micro;m</td></tr>
+<tr><td>Length of a 100 fs pulse</td><td>30 &micro;m</td></tr>
+<tr><td>Path change for a 1 &micro;m stage step (there and back)</td><td>2 &micro;m</td></tr>
+<tr><td>Delay for a 1 &micro;m stage step (2 &micro;m / c)</td><td>6.7 fs</td></tr>
+<tr><td>Stage travel for 100 fs of delay</td><td>15 &micro;m</td></tr>
+</table>
+<p>So a 1 micron step is about 6.7 fs. For a Gaussian pulse the autocorrelation curve is about 1.41 times wider than the pulse, so a 100 fs pulse gives a curve 141 fs wide, and the stage lays down about 21 points across it. Enough to draw the curve, with not much to spare.</p>
+<p>The filters matter too. BG-40 is a blue-green Schott glass : per millimetre it passes at least 93% of light at 405 nm and at most 2% at 1,060 nm. In an 800 nm setup that is the kind of glass you put in front of the detector so that it sees the doubled light and not the far brighter leftover infrared.</p>
+<p>The autocorrelator has an honest weakness. To turn the width of the curve into a pulse duration you must assume a pulse shape. Assume a Gaussian and a 141 fs curve means 100 fs. Assume a sech<sup>2</sup> shape, where the factor is 0.65, and the same curve means 92 fs. The curve is also always symmetric, even when the pulse is lopsided, and it says nothing about which colour arrives first.</p>
+
+<h2>What FROG adds</h2>
+<p>That last part is called chirp. A short pulse is made of a band of colours. After passing through glass, the colours travel at slightly different speeds, and the frequency inside the pulse drifts from one end to the other. Two pulses can have the same duration and very different chirp, and an autocorrelator cannot tell them apart.</p>
+<p>Frequency-resolved optical gating, FROG, was introduced by Daniel Kane and Rick Trebino in 1993. The setup is nearly the same as an autocorrelator, with one change : in place of a detector that records total brightness, a spectrometer spreads the doubled light into its colours and records the whole spectrum at every delay. In my setup this was the step from a photodiode to a CCD array.</p>
+<p>The result is a picture, the FROG trace, with delay on one axis, frequency on the other, and brightness as the value. An iterative phase-retrieval algorithm then works back to the pulse that would produce that picture, and it returns both the intensity and the phase against time, which means the chirp. The trace holds more data than the answer needs, so the algorithm can also tell you when the measurement itself is wrong. (The second-harmonic version leaves one ambiguity, the direction of time, which people remove with an extra measurement through a piece of glass.)</p>
+<p>I built the autocorrelator first and then converted it to FROG, using fewer mirrors than the commercial instruments so that it would cost less. It was validated at RRCAT in Indore.</p>
+
+<h2>Why alignment is so unforgiving</h2>
+<p>Everything above assumes two pulses meeting at one point in a crystal. That has to be true in space and in time together.</p>
+<p>Start with one mirror. Light leaves a mirror at the same angle to its surface normal as it arrived. Tilt the mirror by an angle &theta; and the normal tilts by &theta;, so the arriving angle grows by &theta; and the leaving angle grows by &theta; as well. The reflected beam turns by 2&theta;. A mirror doubles its own error.</p>
+<p>Take a tilt of 0.1 milliradian, which is about 0.006 of a degree. The beam turns by 0.2 mrad, and the sideways miss is that angle times the distance travelled.</p>
+<table class="nums">
+<tr><th>Distance after the tilted mirror</th><th>Beam is off by</th></tr>
+<tr><td>10 cm</td><td>20 &micro;m</td></tr>
+<tr><td>50 cm</td><td>100 &micro;m</td></tr>
+<tr><td>1 m</td><td>200 &micro;m</td></tr>
+<tr><td>3 m</td><td>600 &micro;m</td></tr>
+</table>
+<p>At 10 cm you cannot see 20 microns by eye. This is what I meant by the beam looking fine near the source. At 1 metre it is 0.2 mm off, and it now hits the next mirror off centre and at the wrong angle, so every later element inherits the mistake and adds its own.</p>
+<p>Now the crystal. A collimated beam of radius w, focused by a lens of focal length f, comes down to a spot of radius about &lambda;f / (&pi;w). With illustrative numbers (800 nm light, a 1 mm beam radius, a 100 mm lens) that is about 25 microns. A beam that arrives at the lens 0.2 mrad off in angle lands 0.2 mrad &times; 100 mm = 20 microns away from where it should. That is most of a spot radius. By my arithmetic for two equal Gaussian spots, the overlap, and with it the doubled signal, drops to roughly 54%. From one mirror, off by six thousandths of a degree.</p>
+<p>And timing sits on top of that. The two 30-micron slivers must arrive in the crystal within about that same 30 microns of path length of each other. Miss by much more and there is no signal at all : an intensity autocorrelator is "background-free", meaning that away from overlap the signal is zero. A misaligned one can also hand you a lopsided curve that looks like data. That is how you get everything right and still get completely wrong results.</p>
+
+<h2>Walking the beam</h2>
+<p>The standard cure is a procedure, and it is deliberately slow. You put two irises (small adjustable holes) on the line the beam should follow, one near and one far, and you use two mirrors before them. Two are needed because a beam at any point has a position and a direction, and one mirror cannot fix both.</p>
+<p>You adjust the first mirror until the beam is centred on the near iris. Then you adjust the second mirror until it is centred on the far iris, which knocks it slightly off the near one. Back to the first mirror. Each round the leftover error shrinks, and after enough rounds the beam passes close enough to the centre of both. One knob at a time, always looking at an iris before touching anything else. If you turn two knobs together you no longer know which one did what. I went through 6 months of training on handling this equipment before I assembled the setup.</p>
+<p>Notice what does not help : more laser power. If the two beams do not overlap in the crystal, a stronger beam still gives no signal.</p>
+
+<h2>An enterprise deal is a long optical path</h2>
+<p>As we started working with enterprises at Comsync, I realised that the product working well is only one part of the system.</p>
 <p>The end user may like it. The internal champion may see value. The business team may understand the ROI.</p>
 <p>But then compliance has its own concerns. IT has its own requirements. Procurement has its own benchmarks. Finance has its own budget logic. The senior decision-maker has their own priorities.</p>
-<p>None of these misalignments look fatal in isolation. Each one feels like that tiny-ignorable angular shift in the mirror in isolation.</p>
-<p>But over time, they compound into the deal going completely off path. (Happened 8 times so far in the past 3 months)</p>
+<p>This is the normal shape of selling software to a large company. Gartner's research on B2B buying puts the typical buying group for a complex purchase at 6 to 10 people. In an Indian bank each of them has a real job to do on a new vendor. Information security wants its review answered. IT wants single sign-on and a clear picture of what connects to what. Compliance asks where the data sits. Procurement runs vendor onboarding, the NDA and the master services agreement. Finance fits the spend into a budget cycle that was set before you showed up.</p>
+<p>None of this is arbitrary. The Reserve Bank of India's directions on outsourcing of IT services, in force since 1 October 2023, tell banks to do due diligence on a service provider and to write specific things into the agreement : the bank's right to audit the provider, access for the RBI, and storage of data only in India where the rules require it. The people asking those questions are doing what their regulator expects of them.</p>
+<p>Each of these functions is a mirror. The deal reflects off each one and carries on to the next, and each one can turn it by a small angle. A slightly vague answer here, a requirement heard a little differently there.</p>
+<p>None of these misalignments look fatal in isolation. Each one feels like that tiny-ignorable angular shift in the mirror.</p>
+<p>But over time, they compound into the deal going completely off path. When I first wrote this in May 2026, it had happened 8 times in the previous 3 months.</p>
+
+<h2>What the lab says to do about it</h2>
+<p>Three things from the optics table carry over.</p>
+<p>First, the error is invisible near the source. 20 microns at 10 cm. A good first meeting tells you about as much as a beam that looks fine a hand's width from the mirror.</p>
+<p>Second, position and direction are separate things. A beam can pass dead centre through one iris and still be heading for the wall. That is why the lab uses two irises, and one enthusiastic conversation is only one iris. You need a second checkpoint further down the path before you know where the deal is pointed.</p>
+<p>Third, more power does not fix overlap. The tempting response to a stalled deal is more of everything : another demo, more follow-ups, a lower price. All of that pushes harder along the same line. If the line misses the crystal, it still misses.</p>
+<p>The analogy does bend in one place. A mirror stays where you leave it, and an iris shows you the error. People move, and nobody hands you an iris. You have to go and ask.</p>
 <p>Working with lasers taught me patience with physical systems.<br>
 Building stuff people want is slowly teaching me patience with human systems.</p>
 <p>In both cases, when the output is not where you expected it to be, the answer is usually not to add more power.</p>
 <p>It is to go back, observe carefully, and realign one mirror (stakeholder) at a time.</p>
 
-<p class="source">First posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_for-almost-2-years-at-indian-institute-of-ugcPost-7460999694622748674-lfOa">LinkedIn</a>.</p>
+<h2>Sources</h2>
+<ul>
+<li>BIPM, <a href="https://www.bipm.org/en/si-base-units/metre">definition of the metre</a> (speed of light, 299,792,458 m/s exactly).</li>
+<li>R. Paschotta, RP Photonics Encyclopedia : <a href="https://www.rp-photonics.com/autocorrelators.html">Autocorrelators</a> (principle, the 1.41 and 0.65 factors, 15 &micro;m of delay line = 100 fs, symmetry, background-free signal, misaligned autocorrelators); <a href="https://www.rp-photonics.com/frequency_resolved_optical_gating.html">Frequency-resolved optical gating</a> (spectrometer in place of the detector, FROG trace, phase retrieval, direction-of-time ambiguity); <a href="https://www.rp-photonics.com/femtosecond_lasers.html">Femtosecond lasers</a> (repetition rates, average powers); <a href="https://www.rp-photonics.com/photodiodes.html">Photodiodes</a> (bandwidths above 100 GHz); <a href="https://www.rp-photonics.com/chirp.html">Chirp</a>; <a href="https://www.rp-photonics.com/focal_length.html">Focal length</a> (focused spot radius &lambda;f / &pi;w); <a href="https://www.rp-photonics.com/nonlinear_crystal_materials.html">Nonlinear crystal materials</a> (BBO); <a href="https://www.rp-photonics.com/frequency_doubling.html">Frequency doubling</a>; <a href="https://www.rp-photonics.com/laser_safety.html">Laser safety</a> (retinal damage at milliwatt powers).</li>
+<li>Rick Trebino's group, Georgia Tech, light-pulse-measurement tutorial : <a href="https://frog.gatech.edu/autocorrelation.html">Autocorrelation</a> and <a href="https://frog.gatech.edu/frog.html">FROG</a>.</li>
+<li>D. J. Kane and R. Trebino, <a href="https://doi.org/10.1109/3.199311">"Characterization of arbitrary femtosecond pulses using frequency-resolved optical gating"</a>, IEEE Journal of Quantum Electronics 29(2), 1993.</li>
+<li>R. Trebino, <a href="https://doi.org/10.1007/978-1-4615-1181-6"><em>Frequency-Resolved Optical Gating: The Measurement of Ultrashort Laser Pulses</em></a>, Springer, 2000.</li>
+<li>Keysight, <a href="https://www.keysight.com/us/en/assets/7121-1092/brochures/Infiniium-UXR-Series-Oscilloscopes.pdf">Infiniium UXR-Series oscilloscopes</a> (110 GHz real-time bandwidth).</li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Rise_time">Rise time</a> (rise time &asymp; 0.35 / bandwidth) and <a href="https://en.wikipedia.org/wiki/Specular_reflection">Specular reflection</a> (law of reflection).</li>
+<li>SCHOTT, <a href="https://www.uqgoptics.com/wp-content/uploads/2021/04/SCHOTT-BG40.pdf">BG40 filter glass data sheet</a> (guaranteed transmittance values).</li>
+<li>S. Agha and D. Minkin, Stony Brook Laser Teaching Center, <a href="https://www.stonybrook.edu/laser/_simone/mini-project/index.html">Understanding "Walking the Beam"</a> (two mirrors, two apertures, iterative convergence).</li>
+<li>Gartner, <a href="https://www.gartner.com/en/sales/insights/buyer-enablement">Buyer enablement</a> (buying groups of six to 10 stakeholders).</li>
+<li>Reserve Bank of India, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12486&amp;Mode=0">Master Direction on Outsourcing of Information Technology Services</a>, 10 April 2023.</li>
+</ul>
+<p class="source">A shorter version was first posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_for-almost-2-years-at-indian-institute-of-ugcPost-7460999694622748674-lfOa">LinkedIn</a>.</p>
 </article>
 </main>
 <footer>

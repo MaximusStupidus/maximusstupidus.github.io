@@ -39,25 +39,101 @@
 <main>
 <article>
 <h1>The eval harness is the engineering</h1>
-<p class="post-date">8 June 2026</p>
+<p class="post-date">8 June 2026, expanded December 2026</p>
 
 <p>Let's have a look at what designing a multilingual voice agent actually involves, on the speech-gen layer alone.</p>
+<p>When I first wrote this note in June, I had just spent a few days benchmarking MisoTTS, an open 8-billion-parameter speech model, as the voice of an agent. After that I trained my own model, Cadence, for Hindi, English and Hinglish, and then for seven more Indian languages, and shelved it at the end of October. Almost everything I learned was about measurement, so this is the longer version, with the numbers.</p>
 <p>The need is to benchmark several candidate models (a base model plus fine-tunes if the requirement is very specific) across multiple speaker voices and a fixed multilingual sentence set, scoring each on competing axes :</p>
 <ul>
   <li>intelligibility (WER/CER, measured with an independent ASR)</li>
   <li>voice-clone similarity (independent speaker encoder)</li>
-  <li>naturalness (predicted MOS)</li>
+  <li>naturalness (predicted MOS, and people listening)</li>
   <li>length control (does it speak only the input, or over-generate)</li>
-  <li>latency (real-time factor)</li>
+  <li>latency (real-time factor, and time to first audio)</li>
 </ul>
-<p>No model wins on all of them. A fine-tune that sharpens pronunciation often regresses on length control or naturalness, so you are choosing a point on a tradeoff surface, per use case.</p>
-<p>Multilingual compounds it [and as nature likes to challenge us, it's often the bare minimum expectation in a production use case]. A model's behavior shifts across languages and code-mixed speech, and so do the metrics themselves, so you end up validating the evaluation before you can trust the model.</p>
+<p>No model wins on all of them. A fine-tune that sharpens pronunciation often regresses on length control or naturalness, so you are choosing a point on a tradeoff surface, per use case. Below, for each axis : how it is measured, what it cannot see, and a result of mine.</p>
+
+<h2>Intelligibility: did it say the words</h2>
+<p>You synthesise a sentence, transcribe the audio with a speech recogniser that had no part in making it, and compare the transcript with the text you asked for. Word error rate is (S + D + I) / N : substitutions, deletions and insertions, divided by the number of words in the reference. Character error rate is the same arithmetic on characters, and it is the better choice for Indian languages, where one wrong vowel sign should not cost a whole long word.</p>
+<p>This axis is good at catching disasters. MisoTTS with no voice prompt scored a WER of 0.488 on my 50 English sentences, and the failures were not mispronunciations. The model spoke entirely different text. 36% of the clips were above 40% WER. With a reference clip whose transcript I had verified by ASR, the same corpus came down to 0.085, and to 0.048 on banking sentences and 0.010 on numbers. My first reference clip had itself been babble that did not match its transcript, and conditioning on it was worse than using nothing.</p>
+<p>What it misses is everything above the level of words, and it has a floor that belongs to the judge, not to the model. The Seed-TTS paper reports a WER of 2.143% for real human English recordings under its own Whisper-based protocol. Once your model is near the judge's own error rate, the number stops moving.</p>
+<p>That is exactly where I ended up. The first Cadence model (a fine-tune of Kyutai's open pocket-tts) reached a CER of 0.014 on Hindi. The third version was a fine-tune of VoxCPM2 on 2,896 hours and 1.27 million clips across Hindi and seven other languages. At the first checkpoint I scored it against the earlier Hindi and English fine-tune of the same base :</p>
+<table class="nums">
+  <tr><th>Language</th><th>CER before</th><th>CER at step 15,000</th></tr>
+  <tr><td>Malayalam</td><td>0.345</td><td>0.043</td></tr>
+  <tr><td>Tamil</td><td>0.313</td><td>0.053</td></tr>
+  <tr><td>Kannada</td><td>0.142</td><td>0.038</td></tr>
+  <tr><td>Bengali</td><td>0.089</td><td>0.023</td></tr>
+  <tr><td>Telugu</td><td>0.072</td><td>0.028</td></tr>
+  <tr><td>Marathi</td><td>0.041</td><td>0.025</td></tr>
+  <tr><td>Gujarati</td><td>0.032</td><td>0.027</td></tr>
+</table>
+<p>Every language improved and every confidence interval excluded zero. By this table the model was close to done.</p>
+
+<h2>Voice similarity: is it the same speaker</h2>
+<p>A speaker encoder turns a clip into a vector, and you take the cosine similarity between the generated clip and the reference. I used Resemblyzer, which gives a 256-number summary of a voice. Seed-TTS uses a WavLM model fine-tuned for speaker verification, and on that scale real recordings of the same person score only 0.730. So the absolute number means little across encoders. It is useful for comparing configurations of one system.</p>
+<p>My agent fed its own last few sentences back to the model as context to keep the voice consistent. The measurement said the opposite. Similarity to the reference fell steadily with context depth : 0.88 with none, 0.86 with one sentence, 0.79 with two, 0.70 with four. One slightly off sentence pollutes the context and it compounds. Conditioning only on the verified reference lifted the worst sentence in a conversation from 0.587 to 0.727.</p>
+<p>The encoder is trained to ignore what is said and how fast, so it misses pace. An expressive reference clip gave me a voice that matched and spoke at 193 to 227 words a minute. A calm one landed at 144 to 165.</p>
+
+<h2>Naturalness: predicted scores and people</h2>
+<p>The human measure is the mean opinion score : listeners rate clips from 1 (bad) to 5 (excellent) and you average. The method comes from ITU-T P.800, and the ITU's own reporting guidance says it is not meaningful to directly compare MOS values from separate experiments. The automatic version is a model trained to predict those ratings. I used UTMOS, the University of Tokyo system built for the VoiceMOS Challenge 2022, where the main track was English and the out-of-domain track Chinese. Nobody trained it on Hindi.</p>
+<p>On English it helped. My tuned MisoTTS configuration moved from 3.98 to 4.15, and I learned that a single run of my composite score was noisy by about 0.07, so every comparison had to be replicated three times. But in the same week I gave that model Hinglish text. It produced audio without a single error. I listened, and there was no Hindi in it at all.</p>
+<p>With Cadence the gap was wider. Native speakers of Tamil and Telugu listened to checkpoints at 15,000 and 50,000 steps and heard no difference, rated naturalness around 3 out of 5, and described the flow and pauses as choppy. I stopped that training run at step 59,540 of a planned 198,587. Then I ran proper blind rounds, with a real human recording hidden among the versions.</p>
+<table class="nums">
+  <tr><th>Blind listening, 1 to 5</th><th>Human</th><th>Mine</th><th>IndicF5</th></tr>
+  <tr><td>Tamil, sentences seen in training</td><td>4.12</td><td>3.75</td><td>2.88</td></tr>
+  <tr><td>Tamil, held-out conversational</td><td>4.43</td><td>3.14</td><td>3.29</td></tr>
+  <tr><td>Telugu, held-out conversational</td><td>4.75</td><td>3.62</td><td>3.88</td></tr>
+</table>
+<p>Three things in this table are about the harness more than the model. First, the round on seen sentences flattered me : all 56 sentences had been in my training data, and IndicF5 also trains on the same studio corpus. On held-out conversational sentences my Tamil score dropped from 3.75 to 3.14 and the gap to the human grew from 0.37 to 1.29. Second, the Telugu listener in the earlier round read the scale backwards, 1 as best. I inferred it from the pattern of the scores. The page had not labelled the ends of the scale, which was my fault, and I treat that round's Telugu numbers as unconfirmed. Third, I wrote a timing and pitch measure that aligned each clip against the human recording, and it placed my model within human-to-human variation, closer to the speaker than IndicF5. The listeners rated IndicF5 a little higher anyway.</p>
+<p>An earlier round had already shown me the disagreement. Before choosing a base model I fine-tuned both VoxCPM2 and CosyVoice3 and compared them with my second version. My ASR-based score said CosyVoice3 tied the old model overall and that VoxCPM2 beat CosyVoice3 by 2.3 points, significantly. One listener, blind, over 132 clips, marked 59% of the old model's clips as sounding right, 80% of VoxCPM2's and 77% of CosyVoice3's. To the ear both new models were far ahead and could not be told apart. One listener is a thin sample though, and the interval on that 18-point gap ran from 2 to 34.</p>
+
+<h2>Studio-only data did not help</h2>
+<p>My first explanation for the choppiness was the data. An audit showed that IndicVoices made up 43% to 65% of each language's hours. It is natural, mostly extempore speech from thousands of speakers, but my copy was 16 kHz, about half of it phone-band, and 10 to 15 dB noisier than the studio sets. So I trained again on studio recordings only, 207,000 clips for another 12,952 steps.</p>
+<p>Tamil listeners scored the studio-only model 3.62 against 3.75 for the mixed one. On Hindi, the untouched VoxCPM2 base scored 2.33, my Hindi fine-tune 2.33, and the multilingual model 2.0. The news-reader cadence was coming from the base model, not from my training, and cleaning the data was never going to fix it. Fixing it needs recorded conversation, which I did not have. That is the central lesson of the project for me : the character error rate hit its floor and said nothing about naturalness, and I should have had native ears on it in the first week.</p>
+
+<h2>Length control: does it speak only the input</h2>
+<p>The simplest check is the insertion count and the ratio of audio duration to text length. WER can exceed 1 because insertions are counted against the reference length : a 10-word sentence that comes back with 3 substitutions and 12 extra words scores (3 + 12) / 10 = 1.5. MisoTTS without a voice prompt scored 1.552 on my tongue-twister set, which is only possible if it is saying more than it was given. With a verified prompt, 2 of those 10 hard sentences came back as empty audio instead.</p>
+<p>What this axis misses is that the judge has length problems of its own. When I moved to seven languages, the commercial recogniser I had been using cut Telugu clips down to zero or one word. It looked exactly like a model that stops early. It was the judge, and I switched to AI4Bharat's IndicConformer as the primary judge for all seven.</p>
+
+<h2>Latency: real-time factor and time to first audio</h2>
+<p>Real-time factor is processing time divided by audio duration, so below 1 is faster than real time. NVIDIA's Riva material uses the inverse, seconds of audio per second, where larger is better, so check before comparing. For a voice agent the second number matters more : time to first audio, because that is the silence the caller sits through.</p>
+<p>MisoTTS in plain PyTorch ran at an RTF of 4.5 to 5 on an A10G, and 3.7 to 4.0 on an L40S with about 600 ms to first audio. Compiled, it generated each 80 ms frame in 72 ms, so 72 / 80 = 0.90, and first audio came in 80 to 145 ms. Two things hid behind those medians. Every new prompt length cost a one-time 875 ms, and a graph capture inside the audio codec stalled every single stream for about 880 ms until I turned it off (26 of 26 runs stalled before, 0 of 26 after). At an RTF of 0.85 the GPU could also hold exactly one stream.</p>
+<p>The two numbers can point in opposite directions. My VoxCPM2 fine-tune ran at 2.4 times real time (an RTF of 0.42) with first audio in 55 ms. The CosyVoice3 fine-tune was faster in bulk, 2.7 times real time, but took 1.3 seconds to start. And one stream tells you little about ten. The first Cadence model held 8 to 10 simultaneous calls with first audio under 500 ms at the 95th percentile, and at 16 calls that became about 2 seconds. Two unbatched VoxCPM2 processes on one GPU fell to 1.19 times real time each. It took a batched engine to get 8 calls at 336 ms.</p>
+<p>The speech model is also not the whole wait. In the full agent, end of user speech to first agent audio was 1.85 seconds at the median : about 690 ms for the recogniser to decide the user had finished, 730 ms for the language model's first sentence, and 430 ms for speech. The TTS was under a quarter of it.</p>
+
+<h2>Why code-mixed speech breaks the metrics themselves</h2>
+<p>Multilingual compounds it [and as nature likes to challenge us, it's often the bare minimum expectation in a production use case]. A model's behavior shifts across languages and code-mixed speech, and so do the metrics themselves, so you end up validating the evaluation before you can trust the model. Three places where it bit me :</p>
+<p><strong>Script.</strong> In Hinglish the same word has two correct spellings. "Loan" and लोन are one word, and a judge that writes one where your reference has the other charges you an error for speech that was right. The Interspeech 2021 code-switching challenge had to introduce a transliterated WER for this reason, and on its Hindi-English baseline the score moved from 24.66 to 22.72 purely from accepting either script. My own text front-end, which decided whether a roman-script word was English or romanised Hindi, turned "tum" into टम and "5 baje" into "five बाजे" before the model ever saw it. Turning it off gained 4.6 points on unseen words and hurt romanised Hindi.</p>
+<p><strong>Numbers.</strong> The recogniser writes "$10,000" and the model said "ten thousand dollars". Whisper's paper describes an English normaliser that rewrites spelled-out numbers as digits before scoring, and I normalised digits to words on both sides, but for Hindi you write that yourself. On my numbers test the second Cadence version scored 0.69, the VoxCPM2 fine-tune 0.51 and CosyVoice3 0.31. Part of that was real, since only about 2% of the training rows had numbers in digit form. Part of it was my scorer, which missed Hindi decimals spoken with "dot".</p>
+<p><strong>Transcripts.</strong> The reference text can be wrong before any model is involved. IndicVoices marks sounds in square brackets, and a bug in my handling of those tags had replaced 73,000 Hindi words before I caught it.</p>
+
+<h2>What I would do again</h2>
+<p>I would seal the final test suite and run it exactly once, as I did for the second version, so that it cannot leak into my decisions. I would weight test sentences by how often people say such things, not by difficulty. An early bake-off set was full of words like Thiruvananthapuram and nephrology, which an agent on a call almost never says. I would fix errors by retraining and not by per-word patches. And I would put a hidden human recording and held-out sentences in front of native speakers before trusting any table.</p>
 <p>The model is close to a commodity now.<br>
 The eval harness and the tradeoff calls are the actual engineering.</p>
-<p>You know what's the funniest part ? Most evals and benchmarks reflect nothing close to what real life is, similar to the coding / SWE benchmarks of today.</p>
+<p>You know what's the funniest part ? Most evals and benchmarks reflect nothing close to what real life is, similar to the coding / SWE benchmarks of today. Mine included. I had seven languages improving, and a model that sounded like someone reading.</p>
 <p>Most companies hear a swanky demo &amp; vibe along &amp; when things break in production, no one actually knows what to do. In this case, having a robust eval harness built specific to one's use case is what helps.</p>
 
-<p class="source">First posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_heres-a-great-read-to-start-your-week-share-7469603474289344512-XOrz">LinkedIn</a>.</p>
+<h2>Sources</h2>
+<ul>
+  <li><a href="https://en.wikipedia.org/wiki/Word_error_rate">Word error rate</a>, Wikipedia (formula, and why it can exceed 1.0)</li>
+  <li><a href="https://lightning.ai/docs/torchmetrics/stable/text/char_error_rate.html">Character error rate</a>, TorchMetrics documentation</li>
+  <li><a href="https://arxiv.org/abs/2406.02430">Seed-TTS: A Family of High-Quality Versatile Speech Generation Models</a>, Anastassiou et al., 2024 (Whisper-large-v3 as judge, WavLM speaker similarity, human WER 2.143% and SIM 0.730)</li>
+  <li><a href="https://github.com/resemble-ai/Resemblyzer">Resemblyzer</a>, speaker encoder with 256-value voice embeddings</li>
+  <li><a href="https://www.itu.int/rec/T-REC-P.800-199608-I">ITU-T Recommendation P.800</a>, Methods for subjective determination of transmission quality, 1996</li>
+  <li><a href="https://en.wikipedia.org/wiki/Mean_opinion_score">Mean opinion score</a>, Wikipedia (the five-point scale, and the P.800.2 guidance on comparing separate experiments)</li>
+  <li><a href="https://arxiv.org/abs/2204.02152">UTMOS: UTokyo-SaruLab System for VoiceMOS Challenge 2022</a>, Saeki et al., Interspeech 2022</li>
+  <li><a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/embedded-speech-performance-evaluations">Performance evaluations for embedded speech</a>, Microsoft Learn (real-time factor as processing time over audio length)</li>
+  <li><a href="https://developer.nvidia.com/blog/getting-real-time-factor-over-60-for-text-to-speech-using-riva/">Getting a real-time factor over 60 for text-to-speech using Riva</a>, NVIDIA (the inverse convention)</li>
+  <li><a href="https://arxiv.org/abs/2104.00235">Multilingual and code-switching ASR challenges for low resource Indian languages</a>, Diwan et al., Interspeech 2021 (transliterated WER)</li>
+  <li><a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision</a>, Radford et al., 2022 (text normalisation before WER, appendix C)</li>
+  <li><a href="https://arxiv.org/abs/2403.01926">IndicVoices</a>, Javed et al., 2024 (7,348 hours, 22 languages, 74% extempore)</li>
+  <li><a href="https://huggingface.co/ai4bharat/IndicF5">IndicF5</a>, AI4Bharat model card (training datasets)</li>
+  <li><a href="https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual">IndicConformer</a>, AI4Bharat multilingual ASR</li>
+  <li>Models tested : <a href="https://github.com/MisoLabsAI/MisoTTS">MisoTTS</a>, <a href="https://github.com/kyutai-labs/pocket-tts">Kyutai pocket-tts</a>, <a href="https://github.com/OpenBMB/VoxCPM">VoxCPM2</a>, <a href="https://github.com/FunAudioLLM/CosyVoice">CosyVoice3</a></li>
+</ul>
+<p class="source">A shorter version was first posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_heres-a-great-read-to-start-your-week-share-7469603474289344512-XOrz">LinkedIn</a>.</p>
 </article>
 </main>
 <footer>
