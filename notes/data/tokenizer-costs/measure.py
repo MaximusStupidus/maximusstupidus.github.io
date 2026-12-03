@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Count tokens for the same sentences in English and 11 Indian-language forms.
+"""Count tokens for the same sentences in English, Hindi and Telugu.
 
 Setup:
     python3 -m venv venv
@@ -36,13 +36,7 @@ HF_TOKENIZERS = {
 }
 
 # Unicode blocks, for counting how much of each vocabulary a script gets.
-BLOCKS = {
-    "Devanagari": (0x0900, 0x097F), "Bengali": (0x0980, 0x09FF),
-    "Gurmukhi": (0x0A00, 0x0A7F), "Gujarati": (0x0A80, 0x0AFF),
-    "Tamil": (0x0B80, 0x0BFF), "Telugu": (0x0C00, 0x0C7F),
-    "Kannada": (0x0C80, 0x0CFF), "Malayalam": (0x0D00, 0x0D7F),
-    "Arabic": (0x0600, 0x06FF),
-}
+BLOCKS = {"Devanagari": (0x0900, 0x097F), "Telugu": (0x0C00, 0x0C7F)}
 
 # The reply used for the worked cost and latency example in the note.
 REPLY_IDS = (9, 10, 11)

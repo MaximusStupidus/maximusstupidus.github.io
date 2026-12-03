@@ -42,7 +42,7 @@
 <p class="post-date">8 June 2026, expanded December 2026</p>
 
 <p>Let's have a look at what designing a multilingual voice agent actually involves, on the speech-gen layer alone.</p>
-<p>When I first wrote this note in June, I had just spent a few days benchmarking MisoTTS, an open 8-billion-parameter speech model, as the voice of an agent. After that I trained my own model, Cadence, for Hindi, English and Hinglish, and then for seven more Indian languages, and shelved it at the end of October. Almost everything I learned was about measurement, so this is the longer version, with the numbers.</p>
+<p>I spent a few days benchmarking MisoTTS, an open 8-billion-parameter speech model, as the voice of an agent. After that I trained my own model, Cadence, for Hindi, English and Hinglish, and then for seven more Indian languages, and shelved it at the end of October. Almost everything I learned was about measurement.</p>
 <p>The need is to benchmark several candidate models (a base model plus fine-tunes if the requirement is very specific) across multiple speaker voices and a fixed multilingual sentence set, scoring each on competing axes :</p>
 <ul>
   <li>intelligibility (WER/CER, measured with an independent ASR)</li>
