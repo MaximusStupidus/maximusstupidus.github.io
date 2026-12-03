@@ -210,4 +210,12 @@
     });
     window.addEventListener("scroll", hide, { passive: true });
   }
+
+  // ---- mail: the address is worked out from the name, so it is never written down in the page ----
+  var first = "ojas", last = "jain";
+  var to = "mailto:" + first.slice(0, -1) + "y" + "." + last[0] + last.slice(-1) + "@" + "gmail.com";
+  [].forEach.call(doc.querySelectorAll(".mail"), function (el) {
+    var sub = el.getAttribute("data-subject");
+    if (el.tagName === "FORM") el.action = to; else el.href = to + (sub ? "?subject=" + sub : "");
+  });
 })();
