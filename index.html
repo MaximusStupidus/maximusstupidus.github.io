@@ -4,46 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ojas Jain</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Ojas Jain. Mechanical engineer from IIT Bombay, founder of Comsync. Writing and work on voice AI, hardware, optics and controls.">
+<meta name="author" content="Ojas Jain">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
-<body>
+<body data-mode="3,5">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<div class="page">
+<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+    <a href="/writing.html">Writing</a>
+    <a href="/work.html">Work</a>
+    <a href="/cv.html">About</a>
+    <a href="/reading.html">Reading</a>
+    <a href="/puzzles.html">Puzzles</a>
+    <a href="/quotes.html">Quotes</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <figure class="plate">
+    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
+    <figcaption></figcaption>
+  </figure>
+  <button class="lamp" type="button">Lights off</button>
+</header>
+<main>
+<img class="portrait" src="/images/work/portrait.jpg" width="168" height="168" alt="Ojas, in black and white, with a quadcopter sitting on his head like a hat.">
 
-<h1>Ojas Jain</h1>
+<p class="lede">I'm Ojas. I trained as a mechanical engineer at IIT Bombay, and I build things: voice software for a living, hardware and small tools because I can't leave them alone.</p>
 
-<p>I studied Mechanical Engineering at IIT Bombay, with a minor in Data
-Science and Machine Learning.</p>
+<p>In college I spent most of my time in labs. I aligned femtosecond lasers for two years, built a camera system that makes the vibrations of a machine visible, and wrote flight control code for a drone team. Hence the photo.</p>
 
-<p>I'm the founder and CEO of <a href="https://comsync.in">Comsync</a>, where
-we build AI-native voice automation for enterprise sales and support teams.
-Before Comsync I worked on flight simulation and avionics at LAT Aerospace,
-and spent a few years on computer-vision, optics, and controls research at
-IIT Bombay.</p>
+<p>After graduating in 2025 I joined LAT Aerospace, a startup building short-takeoff aircraft in India, and built the simulator the team used to test flight control. I left that November to work full-time on <a href="https://comsync.in">Comsync</a>, where we make voice AI that frontline sales teams in Indian banks and insurers practise against, the way a pilot practises in a simulator. More than 15,000 people have trained on it.</p>
 
-<ul class="sections">
-  <li><a href="projects.html">Projects</a></li>
-  <li><a href="cv.html">CV</a></li>
-  <li><a href="writings.html">Writings</a></li>
-  <li><a href="reading.html">Reading</a></li>
-  <li><a href="quotes.html">Quotes</a></li>
-  <li><a href="puzzles.html">Math Puzzles</a></li>
-  <li><a href="contact.html">Contact</a></li>
+<p>Alongside that I am building a clip-on badge that takes notes on a conversation, a meeting notes app for the Mac, and a radar that keeps an eye on my grandmother's room without a camera. With two friends from the aerospace days I am also <a href="/prior/">looking at how hardware teams test things</a>.</p>
+
+<p>The <a href="/work.html">Work</a> page has all of it, including the parts that did not work. The <a href="/writing.html">Writing</a> page is where I think out loud.</p>
+
+<h2>Recent writing</h2>
+<ul class="log">
+  <li><span class="date">5 Jul 2026</span><span><a href="/notes/training-the-transformer.html">Training the Transformer</a></span></li>
+  <li><span class="date">10 Jun 2026</span><span><a href="/notes/hindi-costs-more-tokens-than-english.html">Hindi costs more tokens than English</a></span></li>
+  <li><span class="date">19 May 2026</span><span><a href="/posts/three-hundred-years-of-new-jobs.html">Three hundred years of "new jobs will come"</a></span></li>
+  <li><span class="date">15 May 2026</span><span><a href="/posts/one-mirror-at-a-time.html">One mirror at a time</a></span></li>
+  <li><span class="date">17 Apr 2026</span><span><a href="/posts/your-company-expects-you-to-quit.html">Your company expects you to quit</a></span></li>
+  <li><span class="date">15 Apr 2026</span><span><a href="/posts/why-i-started-comsync.html">Why I started Comsync</a></span></li>
 </ul>
+<p><a href="/writing.html">All writing</a></p>
 
+<h2>Some of the work</h2>
+<ul class="log">
+  <li><span class="date">2025 to now</span><span><a href="/work.html#comsync">Comsync</a><span class="gloss">Voice AI that sales teams practise against, used at large Indian banks and insurers.</span></span></li>
+  <li><span class="date">2026</span><span><a href="/work.html#badge">A badge that listens</a><span class="gloss">Two microphones, a custom circuit board and a printed case, to work out who said what.</span></span></li>
+  <li><span class="date">2026</span><span><a href="/work.html#cadence">Cadence</a><span class="gloss">A speech model for Hindi, English and the mix of the two that people actually speak.</span></span></li>
+  <li><span class="date">2025</span><span><a href="/work.html#lat">A flight simulator that runs 10,000 flights at once</a><span class="gloss">Cut a six-month test loop at LAT Aerospace to two days.</span></span></li>
+  <li><span class="date">2023 to 2025</span><span><a href="/work.html#vibroview">VibroView</a><span class="gloss">Reading the health of a machine from a video of it, down to 50 microns of movement.</span></span></li>
+  <li><span class="date">2022 to 2024</span><span><a href="/work.html#frog">Measuring femtosecond laser pulses</a><span class="gloss">A cheaper instrument for timing pulses a millionth of a billionth of a second long.</span></span></li>
+</ul>
+<p><a href="/work.html">All work</a></p>
+</main>
 <footer>
-  <span class="social">
-    <a href="mailto:ojas.jain.25072003@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="currentColor"/></svg></a>
-    <a href="https://github.com/MaximusStupidus" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"/></svg></a>
-    <a href="https://x.com/ozzajj" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg></a>
-    <a href="https://www.linkedin.com/in/ojas-jain-iit" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" fill="currentColor"/></svg></a>
-  </span>
-  <span class="visits" hidden><span class="visits-count"></span> visits</span>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com">Email</a><a href="https://github.com/MaximusStupidus">GitHub</a><a href="https://x.com/ozzajj">X</a><a href="https://www.linkedin.com/in/ojas-jain-iit">LinkedIn</a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
 </footer>
-
-<script src="/counter.js?v=1" defer></script>
-
+</div>
+<script src="/site.js?v=6" defer></script>
+<script src="/counter.js?v=6" defer></script>
 </body>
 </html>

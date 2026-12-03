@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Stamp the shared head, rail and footer into every page.
+
+The site has no build step: every .html file is a complete page you can open.
+This script only keeps the repeated parts identical. Edit RAIL / FOOT / HEAD
+below, then run   python3 tools/stamp.py   from the site root.
+
+A page needs three things of its own: a <title>, optionally a
+<meta name="description">, and its content inside <main>...</main>.
+Put data-mode="m,n" on <body> to choose the page's plate pattern.
+"""
+import re, sys, zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKIP_DIRS = {"counter", "tools", ".git", "node_modules"}
+VERSION = "6"
+
+NAV = [("Writing", "/writing.html"), ("Work", "/work.html"), ("About", "/cv.html"),
+       ("Reading", "/reading.html"), ("Puzzles", "/puzzles.html"),
+       ("Quotes", "/quotes.html"), ("Contact", "/contact.html")]
+
+SECTION = {  # which nav entry lights up for which file or folder
+    "writing.html": "Writing", "posts": "Writing", "notes": "Writing", "poems": "Writing",
+    "work.html": "Work", "cv.html": "About", "reading.html": "Reading",
+    "puzzles.html": "Puzzles", "quotes.html": "Quotes", "contact.html": "Contact",
+}
+MODES = {"index.html": "3,5", "writing.html": "2,5", "work.html": "4,7", "cv.html": "1,4",
+         "reading.html": "2,3", "puzzles.html": "5,8", "quotes.html": "1,6",
+         "contact.html": "3,4", "404.html": "7,8", "1729.html": "1,7"}
+
+HEAD = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+{desc}<meta name="author" content="Ojas Jain">
+{robots}<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v={v}">
+<script>(function(){{try{{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}}})();</script>
+</head>
+<body data-mode="{mode}">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<div class="page">
+"""
+
+RAIL = """<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+{links}
+  </nav>
+  <figure class="plate">
+    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
+    <figcaption></figcaption>
+  </figure>
+  <button class="lamp" type="button">Lights off</button>
+</header>
+"""
+
+FOOT = """<footer>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com">Email</a><a href="https://github.com/MaximusStupidus">GitHub</a><a href="https://x.com/ozzajj">X</a><a href="https://www.linkedin.com/in/ojas-jain-iit">LinkedIn</a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
+</footer>
+</div>
+<script src="/site.js?v={v}" defer></script>
+<script src="/counter.js?v={v}" defer></script>
+</body>
+</html>
+"""
+
+
+def clean_legacy(html):
+    """One-time tidy of pages written for the old layout."""
+    html = html.replace(" — ", " - ").replace("—", "-")
+    html = re.sub(r'(<p class="post-date">[^<]*?) · ', r"\1, ", html)
+    html = re.sub(r'(src|href)="\.\./', r'\1="/', html)
+    html = re.sub(r'<p><a href="[^"]*">← Back to [^<]*</a></p>\n?', "", html)
+    return html
+
+
+def stamp(path):
+    rel = path.relative_to(ROOT)
+    src = path.read_text(encoding="utf-8")
+    if 'http-equiv="refresh"' in src:
+        return False
+    m = re.search(r"<title>(.*?)</title>", src, re.S)
+    title = (m.group(1).strip() if m else "Ojas Jain").replace(" — ", " - ")
+    d = re.search(r'<meta name="description" content="([^"]*)"', src)
+    desc = f'<meta name="description" content="{d.group(1)}">\n' if d else ""
+    robots = '<meta name="robots" content="noindex">\n' if 'name="robots"' in src else ""
+
+    mm = re.search(r"<main>(.*)</main>", src, re.S)
+    if mm:
+        main = mm.group(1).strip("\n")
+    else:  # legacy page: everything between the old nav (or <body>) and the footer
+        body = src.split("<body>", 1)[1] if "<body>" in src else src
+        if "</nav>" in body:
+            body = body.split("</nav>", 1)[1]
+        body = body.split("<footer>", 1)[0]
+        main = clean_legacy(body).strip("\n")
+
+    top = rel.parts[0]
+    current = SECTION.get(top)
+    links = "\n".join(
+        f'    <a href="{href}"' + (' aria-current="page"' if name == current else "") + f">{name}</a>"
+        for name, href in NAV)
+
+    bm = re.search(r'<body[^>]*data-mode="([^"]+)"', src)
+    mode = MODES.get(str(rel)) or (bm.group(1) if bm and mm and str(rel) not in MODES else None)
+    if not mode:  # essays and notes each get their own pattern, fixed by their name
+        h = zlib.crc32(str(rel).encode())
+        a, b = 1 + h % 8, 1 + (h // 8) % 8
+        if a == b:
+            b = b % 8 + 1
+        mode = f"{a},{b}"
+
+    out = (HEAD.format(title=title, desc=desc, robots=robots, v=VERSION, mode=mode)
+           + RAIL.format(links=links) + "<main>\n" + main + "\n</main>\n" + FOOT.format(v=VERSION))
+    if out != src:
+        path.write_text(out, encoding="utf-8")
+        return True
+    return False
+
+
+def main():
+    changed = 0
+    for p in sorted(ROOT.rglob("*.html")):
+        if any(part in SKIP_DIRS for part in p.relative_to(ROOT).parts) or p.name.startswith("_"):
+            continue
+        if stamp(p):
+            changed += 1
+            print("stamped", p.relative_to(ROOT))
+    print(changed, "file(s) changed")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

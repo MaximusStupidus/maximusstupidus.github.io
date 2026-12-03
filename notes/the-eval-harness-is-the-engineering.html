@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The eval harness is the engineering - Ojas Jain</title>
+<meta name="description" content="Choosing a speech model for a multilingual voice agent means choosing a point on a tradeoff surface.">
+<meta name="author" content="Ojas Jain">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-mode="7,8">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<div class="page">
+<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+    <a href="/writing.html" aria-current="page">Writing</a>
+    <a href="/work.html">Work</a>
+    <a href="/cv.html">About</a>
+    <a href="/reading.html">Reading</a>
+    <a href="/puzzles.html">Puzzles</a>
+    <a href="/quotes.html">Quotes</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <figure class="plate">
+    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
+    <figcaption></figcaption>
+  </figure>
+  <button class="lamp" type="button">Lights off</button>
+</header>
+<main>
+<article>
+<h1>The eval harness is the engineering</h1>
+<p class="post-date">8 June 2026</p>
+
+<p>Let's have a look at what designing a multilingual voice agent actually involves, on the speech-gen layer alone.</p>
+<p>The need is to benchmark several candidate models (a base model plus fine-tunes if the requirement is very specific) across multiple speaker voices and a fixed multilingual sentence set, scoring each on competing axes :</p>
+<ul>
+  <li>intelligibility (WER/CER, measured with an independent ASR)</li>
+  <li>voice-clone similarity (independent speaker encoder)</li>
+  <li>naturalness (predicted MOS)</li>
+  <li>length control (does it speak only the input, or over-generate)</li>
+  <li>latency (real-time factor)</li>
+</ul>
+<p>No model wins on all of them. A fine-tune that sharpens pronunciation often regresses on length control or naturalness, so you are choosing a point on a tradeoff surface, per use case.</p>
+<p>Multilingual compounds it [and as nature likes to challenge us, it's often the bare minimum expectation in a production use case]. A model's behavior shifts across languages and code-mixed speech, and so do the metrics themselves, so you end up validating the evaluation before you can trust the model.</p>
+<p>The model is close to a commodity now.<br>
+The eval harness and the tradeoff calls are the actual engineering.</p>
+<p>You know what's the funniest part ? Most evals and benchmarks reflect nothing close to what real life is, similar to the coding / SWE benchmarks of today.</p>
+<p>Most companies hear a swanky demo &amp; vibe along &amp; when things break in production, no one actually knows what to do. In this case, having a robust eval harness built specific to one's use case is what helps.</p>
+
+<p class="source">First posted on <a href="https://www.linkedin.com/posts/ojas-jain-iit_heres-a-great-read-to-start-your-week-share-7469603474289344512-XOrz">LinkedIn</a>.</p>
+</article>
+</main>
+<footer>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com">Email</a><a href="https://github.com/MaximusStupidus">GitHub</a><a href="https://x.com/ozzajj">X</a><a href="https://www.linkedin.com/in/ojas-jain-iit">LinkedIn</a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
+</footer>
+</div>
+<script src="/site.js?v=6" defer></script>
+<script src="/counter.js?v=6" defer></script>
+</body>
+</html>

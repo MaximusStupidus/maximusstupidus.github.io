@@ -3,22 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Running the Transformer — Ojas Jain</title>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Running the Transformer - Ojas Jain</title>
+<meta name="author" content="Ojas Jain">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
-<body>
-
-<nav class="nav">
-<a href="../index.html">Home</a><a href="../projects.html">Projects</a><a href="../cv.html">CV</a><a href="../writings.html">Writings</a><a href="../reading.html">Reading</a><a href="../quotes.html">Quotes</a><a href="../puzzles.html">Puzzles</a><a href="../contact.html">Contact</a>
-</nav>
-
+<body data-mode="3,4">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<div class="page">
+<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+    <a href="/writing.html" aria-current="page">Writing</a>
+    <a href="/work.html">Work</a>
+    <a href="/cv.html">About</a>
+    <a href="/reading.html">Reading</a>
+    <a href="/puzzles.html">Puzzles</a>
+    <a href="/quotes.html">Quotes</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <figure class="plate">
+    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
+    <figcaption></figcaption>
+  </figure>
+  <button class="lamp" type="button">Lights off</button>
+</header>
+<main>
 <article>
 <h1>Running the Transformer</h1>
-<p class="post-date">July 4, 2026 · CME295, Lecture 3</p>
+<p class="post-date">July 4, 2026, CME295, Lecture 3</p>
 
 <h3>00:00:00 to 00:03:45 · Introduction and recap</h3>
 <p>The lecture opens with a short recap before getting into large language models proper.</p>
@@ -26,7 +48,7 @@
 <h3>00:03:45 · LLMs</h3>
 <p>A language model is a statistical or machine-learning model that assigns probabilities to sequences of tokens. A large language model pushes this to the extreme: billions or even trillions of parameters, hundreds of billions to trillions of tokens of training data, and a large amount of compute (lots of GPUs). BERT does not produce text, so despite what some people believed back in 2018 and 2019, it is not an LLM. These models are decoder-only, transformer-based models. Examples include the GPT series, LLaMA, Gemma, DeepSeek, Mistral and Qwen.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-22.png" alt="A decoder-only transformer block with masked multi-head attention and a feed-forward network, repeated N times">
+  <img class="shot" src="/images/l3-22.png" alt="A decoder-only transformer block with masked multi-head attention and a feed-forward network, repeated N times">
   <figcaption>A decoder-only transformer block, repeated N times.</figcaption>
 </figure>
 
@@ -34,20 +56,20 @@
 <p>The motivation is simple: LLMs are enormous, and it takes a lot of computation to run even a single inference. But do we really need every parameter activated on every forward pass to make a simple prediction? That question motivates the Mixture of Experts (MoE) architecture. The basic idea is that not all weights are useful on a given forward pass. Given an input x, the question becomes which of the n experts should be involved in producing the output, and a gate helps us decide.</p>
 <p>There are two kinds of MoE. In a dense MoE, the output is a weighted average of all expert outputs, with higher weight on the more relevant experts.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-23.png" alt="Dense mixture of experts: the input x goes to all experts E1 to En, which are combined into the output">
+  <img class="shot" src="/images/l3-23.png" alt="Dense mixture of experts: the input x goes to all experts E1 to En, which are combined into the output">
   <figcaption>Dense MoE: every expert contributes to the output.</figcaption>
 </figure>
 <p class="fml">ŷ = Σ<sub>i=1</sub><sup>n</sup> G(x)<sub>i</sub> · E<sub>i</sub>(x)</p>
 <p>In a sparse MoE, the output is a weighted average of only the selected experts, usually the top k.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-24.png" alt="Sparse mixture of experts: a gate G selects a subset of experts for the input x">
+  <img class="shot" src="/images/l3-24.png" alt="Sparse mixture of experts: a gate G selects a subset of experts for the input x">
   <figcaption>Sparse MoE: a gate G selects only a subset of experts.</figcaption>
 </figure>
 <p class="fml">ŷ = Σ<sub>i ∈ I<sub>k</sub></sub> G(x)<sub>i</sub> · E<sub>i</sub>(x)</p>
 <p>The gate G and the experts E are trained jointly. A good reference here is Shazeer's 2017 paper, Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer.</p>
 <p>FLOPs (floating point operations) quantify how compute-heavy a task is, and a sparse MoE has lower FLOPs than a dense one. The experts live in the feed-forward network. The input is a D-dimensional vector, projected up into a D<sub>FF</sub>-dimensional space and then back down to D dimensions. D<sub>FF</sub> is on the order of 1,000 to 10,000, while D<sub>model</sub> is on the order of 100 to 1,000. We put the MoE where the FFN normally sits. Typically it is a sparse MoE, the experts are FFNs, k is a small subset, and routing is done at the token level. Each token can be handled by a different expert from its neighbours. The router takes the token's representation as input and works out which expert that token should go to. The attention layer, by contrast, is made of projection matrices that are much lower-dimensional.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-26.png" alt="Routing is done for each token: the gate G sends each token to one of the feed-forward experts">
+  <img class="shot" src="/images/l3-26.png" alt="Routing is done for each token: the gate G sends each token to one of the feed-forward experts">
   <figcaption>Routing is done for each token, into the FFN experts.</figcaption>
 </figure>
 <p>Training MoE models has its own challenges. Routing collapse is when the same experts get selected almost all the time and the others are ignored. The remedy is to force the other experts to be part of the game by modifying the loss function. Noisy gating adds a little noise to the experts' predictions, a bit like dropout, so that by pure chance the other experts also get involved.</p>
@@ -61,18 +83,18 @@
 <h3>00:36:00 · Response Generation</h3>
 <p>Next-token prediction is text in, text out. The BOS token generates the next word, then the next, and so on.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-29.png" alt="Next-token prediction: given 'A teddy bear is', the LLM predicts the next token">
+  <img class="shot" src="/images/l3-29.png" alt="Next-token prediction: given 'A teddy bear is', the LLM predicts the next token">
   <figcaption>Next-token prediction over "A teddy bear is".</figcaption>
 </figure>
 <p>Let us look at how the next token is generated in a bit more detail. An LLM is a decoder-only architecture. Given a token sequence, treat the model as a black box that hands us the output probabilities of the next token, that is, the model's belief about how likely each next word is.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-30.png" alt="A probability distribution over candidate next tokens">
+  <img class="shot" src="/images/l3-30.png" alt="A probability distribution over candidate next tokens">
   <figcaption>The model's probability distribution over the next token.</figcaption>
 </figure>
 <p>How does the model pick an output? If you always take the highest-probability token, the outputs are not very diverse, and you can end up locally optimal but not globally optimal. In fact, choosing the highest-probability token at each step does not always give the highest-probability sequence. This greedy approach is called greedy decoding.</p>
 <p>A second idea is beam search, which keeps the k most likely paths for the next token. You start generation with BOS, look at what the next token could be, and suppose the two highest are "a" and "the". You keep track of both and follow those paths. One path might have probability 0.14 and another 0.12, but if you had committed to just the first token you would be locally optimal and not globally optimal.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-31.png" alt="Beam search keeping the k most likely paths through the token tree">
+  <img class="shot" src="/images/l3-31.png" alt="Beam search keeping the k most likely paths through the token tree">
   <figcaption>Beam search keeps the k most likely paths.</figcaption>
 </figure>
 <p>People usually take the sum of the log probabilities of each token, which is the log probability of the whole sequence. The limitations are that it needs extra computation and it lacks diversity and creativity, so beam search is not typically used for LLMs, though it is used for machine translation.</p>
@@ -80,39 +102,39 @@
 <p class="fml">ŵ<sub>t+1</sub> ~ P(w<sub>t+1</sub> | C)</p>
 <p>Top-k sampling selects the top k most probable tokens and samples among them.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-34.png" alt="Top-k sampling with k equals 4">
+  <img class="shot" src="/images/l3-34.png" alt="Top-k sampling with k equals 4">
   <figcaption>Top-k sampling, here with k = 4.</figcaption>
 </figure>
 <p>Top-p (nucleus) sampling takes the smallest set of tokens whose cumulative probability is at least p and samples among those.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-35.png" alt="Top-p sampling with p equals 90 percent">
+  <img class="shot" src="/images/l3-35.png" alt="Top-p sampling with p equals 90 percent">
   <figcaption>Top-p sampling, here with p = 90%.</figcaption>
 </figure>
 <p>But where do these probabilities come from? The transformer computes an encoded representation of the input, and the final layers project that representation into the space of the vocabulary, giving a probability for how likely each token is. This is where temperature T comes in, and it matters a lot, because temperature controls the randomness of the model:</p>
 <p class="fml">P<sub>adj</sub>(w<sub>t+1</sub> = w<sub>i</sub> | C) = exp(x<sub>i</sub> / T) / Σ<sub>j=1</sub><sup>n</sup> exp(x<sub>j</sub> / T)</p>
 <p>A low temperature gives a spiky distribution and a high temperature gives a more uniform one. High T means more randomness and more creative outputs; low T means less randomness and more deterministic outputs.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-36.png" alt="Effect of temperature: a low temperature sharpens the distribution, a high temperature flattens it">
+  <img class="shot" src="/images/l3-36.png" alt="Effect of temperature: a low temperature sharpens the distribution, a high temperature flattens it">
   <figcaption>Low temperature sharpens the distribution; high temperature flattens it.</figcaption>
 </figure>
 <p>Nothing in the transformer architecture is itself probabilistic, everything is deterministic, and only the sampling of tokens is probabilistic. If T equals zero, the outputs are deterministic and always the same. In practice, though, even T equals zero can give different results. A good read here is "defeating non-determinism in LLM inference": GPUs sometimes introduce randomness because the calculations happen in different orders.</p>
 <p>There is also the question of controlling the output format. The naive approach is just to ask the model to generate output in a specific format. Guided decoding goes further and only allows valid next tokens, done via a finite state machine or a context-free grammar.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-37.png" alt="Guided decoding: asking for JSON output, and only allowing valid next tokens">
+  <img class="shot" src="/images/l3-37.png" alt="Guided decoding: asking for JSON output, and only allowing valid next tokens">
   <figcaption>Guided decoding: only valid next tokens are allowed (for example, valid JSON).</figcaption>
 </figure>
 
 <h3>01:07:00 · Prompting Strategies</h3>
 <p>Context length, context size and window size all mean the same thing, and their orders of magnitude vary by input type and by model. One phenomenon worth knowing is context rot. Some researchers ran an experiment where they buried a very specific question inside a very large chunk of context and asked the model to answer it, which they called "needle in a haystack". As the context grows, the model's ability to ground its answer in that context decreases, and distractors make retrieval worse. A natural question is whether the context length is exactly what is shown during self-attention. It is, though there are tricks to avoid the O(n²) cost. There is no formal theory on how to structure prompts.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-38.png" alt="A prompt broken into context, instructions, input and constraints">
+  <img class="shot" src="/images/l3-38.png" alt="A prompt broken into context, instructions, input and constraints">
   <figcaption>A prompt broken into context, instructions, input and constraints.</figcaption>
 </figure>
 
 <h3>01:14:26 · In-Context Learning</h3>
 <p>In-context learning comes in two main flavours. Zero-shot learning asks the question with no examples, and its performance depends heavily on how good the base model is. Few-shot learning puts examples of input and output in the prompt and usually performs better. Showing examples is generally better, but it takes effort, increases computational cost and complexity, and increases latency. By giving examples you also constrain the model to those examples, while real life is more complex, and larger, smarter models can work around this if you simply give clearer instructions rather than constraining examples. Chain of thought asks the LLM to explain its reasoning, which makes it perform better. Self-consistency aggregates over several reasoning paths, which improves performance further.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-39.png" alt="Chain of thought reasoning, and self-consistency aggregating over multiple reasoning paths">
+  <img class="shot" src="/images/l3-39.png" alt="Chain of thought reasoning, and self-consistency aggregating over multiple reasoning paths">
   <figcaption>Chain of thought, and self-consistency over multiple reasoning paths.</figcaption>
 </figure>
 
@@ -121,7 +143,7 @@
 
 <p>The first attention-based trick is KV caching, which reuses computations. The motivation is that a new token needs to interact with all previous tokens in masked self-attention, computed as softmax(QK<sup>T</sup> / √d<sub>k</sub>) · V, and the idea is simply to keep the keys and values in a cache. During training we use teacher forcing, where all inputs are passed together at once, so KV caching does not really come up there. Modern LLMs use grouped-query attention with a sensible group size, sharing attention heads across groups.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-40.png" alt="Keeping keys and values in a cache, and the internal and external memory fragmentation it causes">
+  <img class="shot" src="/images/l3-40.png" alt="Keeping keys and values in a cache, and the internal and external memory fragmentation it causes">
   <figcaption>Keeping keys and values in a cache, and the memory fragmentation it causes.</figcaption>
 </figure>
 <p>A lot of memory is wasted when storing the KV cache. With a context length of, say, 2k, internal fragmentation is the space the model reserves to finish a request where only a subset actually holds used tokens, and external fragmentation comes from the memory manager not laying blocks out one after another, leaving gaps.</p>
@@ -131,27 +153,22 @@
 <p>Pulling it together, there are many dimensions to optimise. For exact efficiency, avoiding redundancies gives us the KV cache, better memory management gives us PagedAttention, and reformulating the maths gives us speculative decoding. For approximation, architectural changes give us grouped-query attention, different embedding representations give us latent attention, and different token prediction gives us multi-token prediction.</p>
 <p>Multi-token prediction trains k prediction heads so that the same model serves as both draft and target: instead of predicting only the next token, it predicts several future tokens at once, from t+1 to t+k.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l3-41.png" alt="Multi-token prediction: k output heads predict tokens t+1 through t+k">
+  <img class="shot" src="/images/l3-41.png" alt="Multi-token prediction: k output heads predict tokens t+1 through t+k">
   <figcaption>Multi-token prediction: k output heads predict tokens t+1 to t+k.</figcaption>
 </figure>
 
 <h3>Sources</h3>
 <p>CME295, Lecture 3.</p>
 
-<p><a href="../notes.html">← Back to Notes</a></p>
 </article>
-
+</main>
 <footer>
-  <span class="social">
-    <a href="mailto:ojas.jain.25072003@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="currentColor"/></svg></a>
-    <a href="https://github.com/MaximusStupidus" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"/></svg></a>
-    <a href="https://x.com/ozzajj" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg></a>
-    <a href="https://www.linkedin.com/in/ojas-jain-iit" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" fill="currentColor"/></svg></a>
-  </span>
-  <span class="visits" hidden><span class="visits-count"></span> visits</span>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com">Email</a><a href="https://github.com/MaximusStupidus">GitHub</a><a href="https://x.com/ozzajj">X</a><a href="https://www.linkedin.com/in/ojas-jain-iit">LinkedIn</a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
 </footer>
-
-<script src="/counter.js?v=1" defer></script>
-
+</div>
+<script src="/site.js?v=6" defer></script>
+<script src="/counter.js?v=6" defer></script>
 </body>
 </html>

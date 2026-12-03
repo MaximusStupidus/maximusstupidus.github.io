@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work - Ojas Jain</title>
+<meta name="description" content="What Ojas Jain has built: Comsync, a conversation badge, a Hindi speech model, a flight simulator, vibration imaging, femtosecond optics and smaller experiments, with what worked and what did not.">
+<meta name="author" content="Ojas Jain">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-mode="4,7">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<div class="page">
+<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+    <a href="/writing.html">Writing</a>
+    <a href="/work.html" aria-current="page">Work</a>
+    <a href="/cv.html">About</a>
+    <a href="/reading.html">Reading</a>
+    <a href="/puzzles.html">Puzzles</a>
+    <a href="/quotes.html">Quotes</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <figure class="plate">
+    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
+    <figcaption></figcaption>
+  </figure>
+  <button class="lamp" type="button">Lights off</button>
+</header>
+<main>
+<h1>Work</h1>
+<p>Things I have built, newest first within each section. I have tried to write down what each thing actually does and to give a real number where I have one. Each entry also says what did not work, because that is usually the more useful part.</p>
+
+<h2>Now</h2>
+
+<section class="item" id="comsync">
+<h3><a href="https://comsync.in">Comsync</a></h3>
+<p class="when">Founder. Started July 2025, full-time since November 2025.</p>
+<p>A salesperson at a bank learns the job by losing real customers. Comsync gives them something to practise on first: an AI customer they talk to out loud, in Hindi or English, that pushes back the way a real one does, followed by spoken feedback on how the conversation went. Underneath it is a full speech pipeline (speech to text, a language model, text to speech) that has to handle interruptions and turn-taking, plus scoring built around each team's own products.</p>
+<p>It is used by sales and contact-centre teams at large Indian banks and insurers. More than 15,000 people have trained on it, for over 500,000 minutes of conversation. I do the selling, most of the configuration and a good share of the engineering.</p>
+<p class="broke">Three accelerators I applied to in 2026 said no, all for the same reason: they liked the product and doubted the size of the market. Enterprise deals slip for reasons that have nothing to do with the product, and I wrote about that in <a href="/posts/one-mirror-at-a-time.html">One mirror at a time</a>.</p>
+</section>
+
+<section class="item" id="badge">
+<h3>A badge that listens</h3>
+<p class="when">2026, in progress. Hardware, firmware, an iPhone app.</p>
+<figure>
+  <img src="/images/work/badge-lineup.jpg" width="1400" height="700" alt="Three renders of a small rectangular badge with a raised coloured bar along the top edge and a name card on the front." loading="lazy">
+  <figcaption>The case, drawn in code. The raised bar holds the second microphone.</figcaption>
+</figure>
+<p>A clip-on badge for people whose work is a conversation: it streams audio over Bluetooth to a phone, which transcribes it live in Hindi and English and writes the notes. The hard problem is telling who said what. One microphone could not do it. On a real meeting, about 90% of the words went to one speaker.</p>
+<p>So the badge has two microphones set apart from each other, and uses the tiny difference in when a sound reaches each one. In a first small test this told the wearer from the other person in 92% of 32 millisecond frames, against 72% for the best single-microphone rule. It is a small, optimistic test and I do not trust it yet.</p>
+<figure>
+  <img src="/images/work/badge-pcb.jpg" width="1300" height="661" alt="Top view of a green circuit board with labelled footprints for a microcontroller, a microphone, a battery connector and a button." loading="lazy">
+  <figcaption>Board revision G. Every part is through-hole so it can be soldered by hand.</figcaption>
+</figure>
+<p>The board is on its seventh revision. I lay it out in KiCad driven from Python scripts, so every revision is rebuilt and checked from code, and the case is generated the same way in CadQuery. Much of the early firmware and the app was written with coding agents. The first unit of the current revision was assembled and flashed in November 2026.</p>
+<p class="broke">Revision E used surface-mount parts I could not solder by hand, so it was scrapped. The first unit of revision G overheated from a battery short. The button on the printed case probably does not click. And it has not yet been tested with a real second person in a real room.</p>
+</section>
+
+<section class="item" id="notes-app">
+<h3><a href="https://note.comsync.in">Comsync Notes</a></h3>
+<p class="when">2026, working. A Mac app.</p>
+<p>A meeting notes app for the Mac that records your microphone and the computer's audio locally, transcribes both sides live (including Hindi and Hinglish) and writes up the notes when the call ends. A Swift helper captures the audio, the app itself is Tauri with TypeScript, and a small backend handles sign-in and calendar sync. The build is signed and notarized and can be downloaded.</p>
+<p class="broke">Capture through Bluetooth headphones was unreliable. The fixes are in, but I have not verified them on enough real hardware to say it is solved.</p>
+</section>
+
+<section class="item" id="prior">
+<h3><a href="/prior/">Prior</a></h3>
+<p class="when">Late 2026, exploring.</p>
+<p>Hardware teams still test things largely by hand: wire up sensors, run the test, write down what happened, forget it by the next programme. With two friends from the aerospace days I am talking to engineers about what it would take to automate that. So far it is conversations and a one-page site, not a product.</p>
+</section>
+
+<h2>Experiments and tools</h2>
+
+<section class="item" id="cadence">
+<h3>Cadence</h3>
+<p class="when">2026, shelved. A text-to-speech model and API.</p>
+<p>Indian call-centre speech is neither Hindi nor English but a mix that changes mid-sentence, and most speech models read it like a news bulletin. Cadence was my attempt at one that does not. I fine-tuned an open English speech model (336 million parameters) to speak Hindi, English and Hinglish, and served it as a streaming API on a single GPU, with accounts, quotas and a playground.</p>
+<p>The first version reached a character error rate of 0.014 on Hindi and held eight to ten simultaneous calls with first audio in under half a second. A later version, rebuilt on a different base model, got first audio down to 55 milliseconds. I tested with sealed test sets and blind listening by native speakers instead of trusting my own ear.</p>
+<p class="broke">The numbers said the model was nearly perfect and the listeners said it sounded like someone reading. The error rate had hit its floor and told me nothing about naturalness. The news-reader cadence came from the base model, and fixing it needs hours of recorded conversation that I do not have, so I stopped. I wrote up part of what I learned in <a href="/notes/the-eval-harness-is-the-engineering.html">The eval harness is the engineering</a>.</p>
+</section>
+
+<section class="item" id="turboquant">
+<h3><a href="https://github.com/MaximusStupidus/turboquant-experiments">TurboQuant, by hand</a></h3>
+<p class="when">April 2026, complete. Open source.</p>
+<p>TurboQuant is a method from Google Research for shrinking the memory a language model keeps while it generates. I wanted to understand it properly, so I wrote it from scratch in about 150 lines of PyTorch and measured it on Llama 3.1 8B, then tried it on a speech model to see whether the idea carries over.</p>
+<table class="nums">
+  <tr><th>Memory per number</th><th>Perplexity (lower is better)</th></tr>
+  <tr><td>16 bits, the baseline</td><td>5.51</td></tr>
+  <tr><td>4 bits, my implementation</td><td>5.54</td></tr>
+  <tr><td>2 bits, my implementation</td><td>6.07</td></tr>
+  <tr><td>2 bits, community package</td><td>6.13</td></tr>
+  <tr><td>2 bits, naive rounding</td><td>7.86</td></tr>
+</table>
+<p>A quarter of the memory costs almost nothing. An eighth costs a little. On the speech model, 4 bits left the word error rate where it was (0.043 against 0.045) and 2 bits broke it (0.228).</p>
+<p class="broke">My version is about 18 times slower than the optimised one. I was after correctness, not speed. The first speech model I tried, VibeVoice, turned out to be incompatible with the method and I had to switch.</p>
+</section>
+
+<section class="item" id="tokenrot">
+<h3><a href="https://github.com/MaximusStupidus/tokenrot">tokenrot</a></h3>
+<p class="when">July 2026, published. A command-line tool.</p>
+<p>I wanted to know where the tokens go when I code with AI. <code>npx tokenrot</code> reads the logs that coding agents leave on your own machine and prints a report: cost by model and by project, and how much of what you paid for was code that got written. Nothing leaves the computer unless you ask it to compare you with others.</p>
+<p>On my own logs, 0.36% of the tokens were written code. About 96% was the model re-reading context it had already seen.</p>
+</section>
+
+<section class="item" id="saath">
+<h3>Saath</h3>
+<p class="when">Autumn 2026, stalled. A radar for my grandmother's room.</p>
+<p>I wanted to know my grandmother was up and about without putting a camera or a microphone in her bedroom. Saath is a 60 GHz radar on the wall that logs presence and breathing every ten seconds and serves a small dashboard from the device itself. The chip has no floating-point unit, so the breathing estimate uses a Goertzel filter instead of a full Fourier transform. It is not a medical device.</p>
+<p class="broke">On its first full night it delivered all 1,109 records, and the radar was blind for 51% of them. A person lying still is exactly what this radar is worst at seeing. Breathing was plausible about 14% of the time. I tried to estimate heart rate myself and lost to the module's own firmware (an error of 13.6 beats a minute against its 8.6, checked against a watch). I have not gone back to it since October.</p>
+</section>
+
+<section class="item" id="fourier">
+<h3>Can you remove a singer with a Fourier transform?</h3>
+<p class="when">July 2026, complete. A study.</p>
+<figure>
+  <img src="/images/work/fourier-results.png" width="1500" height="519" alt="A bar chart of how well eight methods isolate a voice. An ideal mask scores +11.4 dB, a trained neural network +9.6 dB, and the classical methods fall between +1.8 and -4.5 dB." loading="lazy">
+  <figcaption>How well each method isolated the voice on one test clip. Higher is better. Doing nothing scores -3.9.</figcaption>
+</figure>
+<p>Music repeats and a voice does not, so in principle you can find the part of a song that loops and subtract it. I tried several versions of that idea, from literally deleting the loudest frequencies to the classical REPET method, and scored each against the true vocal track.</p>
+<p>The classical method improved on doing nothing by 3.7 dB on average. A trained neural network gained 13.5. The old idea is real, and it loses badly. It also fails in a specific way: a voice that sings 87% of the time instead of 30% costs it 3.8 dB, because a voice that is always there starts to look like part of the loop.</p>
+</section>
+
+<section class="item" id="readout">
+<h3>Readout</h3>
+<p class="when">November 2026, built and untested. A Chrome extension.</p>
+<p>One click reads the article or PDF you have open, aloud, in a voice that runs entirely in the browser on your own graphics card. No account and no server. It has 974 unit tests.</p>
+<p class="broke">It also has no listeners. I have not yet sat down and listened to it read a full article, which is the only test that matters, so it is not released.</p>
+</section>
+
+<section class="item" id="recorder">
+<h3>A recorder, designed in code</h3>
+<p class="when">June 2026. A design study that was never built.</p>
+<figure>
+  <img src="/images/work/recorder-pill.jpg" width="1400" height="1050" alt="A render of a small dark pill-shaped device with a round button ringed in amber." loading="lazy">
+  <figcaption>The tenth and last design: 50 by 20 by 11 millimetres.</figcaption>
+</figure>
+<p>Before the badge, I wanted to know what shapes a wearable recorder could take at all. I wrote a program that generates 26 different forms as solid models around the same electronics and works out the battery life of each, then took the best through ten rounds of rendering.</p>
+<p class="broke">The arithmetic was unkind. No form you would actually wear lasts a week at the power the electronics needed. Most of the designs were rejected along the way. What got built in the end was the badge.</p>
+</section>
+
+<h2>Earlier</h2>
+
+<section class="item" id="lat">
+<h3>A flight simulator that runs 10,000 flights at once</h3>
+<p class="when">LAT Aerospace, May to November 2025.</p>
+<p>LAT is building short-takeoff aircraft. To trust a flight controller you have to fly it through thousands of combinations of wind, weight and failure, and doing that one flight at a time took about six months. I built a simulator with no graphics that runs around 10,000 cases in parallel on rented servers, which brought the loop down to two days. It became the team's main simulation tool.</p>
+<p>I also modelled the aircraft in X-Plane, wrote a six-degree-of-freedom control law for its blown wing, tested it with real flight hardware in the loop, and measured its aerodynamic coefficients with car-mounted tests.</p>
+</section>
+
+<section class="item" id="vibroview">
+<h3>VibroView</h3>
+<p class="when">Wave and Vibrational Engineering Lab, IIT Bombay, 2023 to 2025.</p>
+<p>A loose bolt or a misaligned shaft changes how a machine vibrates long before it fails, but the movement is far too small to see. VibroView amplifies it. Point a camera at the machine, and the software magnifies motion at chosen frequencies until you can watch it, then tracks it: displacement down to 50 microns, with the frequency content recovered at 99% accuracy.</p>
+<p>It was tested at a Tata Power thermal plant and at two manufacturing plants, and checked against cameras running at 16,500 frames a second. It became the work my honours degree was awarded for.</p>
+</section>
+
+<section class="item" id="frog">
+<h3>Measuring femtosecond laser pulses</h3>
+<p class="when">Vibrational Spectroscopy Lab, IIT Bombay, 2022 to 2024.</p>
+<p>A femtosecond pulse is over long before any electronics can respond, so you measure it by splitting it in two and making it collide with itself. I built an autocorrelator and then a FROG setup to do this, with a delay stage that moves in one-micron steps, using fewer mirrors than the commercial instruments so that it costs less. It was validated at RRCAT in Indore, funded with $7,100 in grants from IIT Bombay's incubator, and won a cash prize at Rescon Achaar 2023.</p>
+<p class="broke">Alignment, constantly. One mirror tilted by a hair and the whole measurement is wrong. It taught me a kind of patience I still use, which I wrote about in <a href="/posts/one-mirror-at-a-time.html">One mirror at a time</a>.</p>
+</section>
+
+<section class="item" id="glass">
+<h3>Drawing inside glass</h3>
+<p class="when">LAMP Lab, IIT Bombay, July to December 2024.</p>
+<p>A femtosecond laser focused inside a block of glass leaves a mark only at the focus. I wrote software that takes a 3D model, slices it into layers and produces the machine instructions to engrave it inside the glass, with a path planner that avoids going over the same ground twice.</p>
+</section>
+
+<section class="item" id="aerove">
+<h3>Flight control for Team AeRoVe</h3>
+<p class="when">IIT Bombay's drone team, 2022 to 2024. Controls engineer, then manager.</p>
+<p>I wrote the controller that keeps a quadrotor on its path when the wind disagrees (fixed-time sliding-mode control) and the planner that works out the fastest smooth path through a set of points, both tested in simulation on the IRIS drone. In my third year I managed the team and its budget. The team won the simulation round of the International Aerial Robotics Competition in 2022 and design awards at the IMechE UAS Challenge in the UK in 2023.</p>
+</section>
+
+<section class="item" id="smaller">
+<h3>Smaller things</h3>
+<p><strong>Agrover</strong>, a rover that spots diseased crops and sprays only those plants, built in my first summer at IIT Bombay. It earned a special mention from the institute's technical council.</p>
+<p><strong>Torsion of odd shapes</strong>, a finite-element solver for how square, elliptical and wing-shaped bars twist, checked against the classical theory.</p>
+<p><strong>Truck scheduling</strong>, an optimisation model for a loading dock, where a genetic algorithm brought the solve time from seven minutes to thirty seconds.</p>
+<p><strong>Zerolag</strong>, a data terminal for options traders that I co-founded in 2024 and tested with fifteen traders before moving on.</p>
+<p><strong>This website</strong>, which is hand-written HTML with a visit counter I host myself. Try clicking the square of sand.</p>
+</section>
+</main>
+<footer>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com">Email</a><a href="https://github.com/MaximusStupidus">GitHub</a><a href="https://x.com/ozzajj">X</a><a href="https://www.linkedin.com/in/ojas-jain-iit">LinkedIn</a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
+</footer>
+</div>
+<script src="/site.js?v=6" defer></script>
+<script src="/counter.js?v=6" defer></script>
+</body>
+</html>

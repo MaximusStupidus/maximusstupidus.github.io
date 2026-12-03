@@ -3,22 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Training the Transformer — Ojas Jain</title>
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>Training the Transformer - Ojas Jain</title>
+<meta name="author" content="Ojas Jain">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=6">
+<script>(function(){try{var t=localStorage.getItem("theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 </head>
-<body>
-
-<nav class="nav">
-<a href="../index.html">Home</a><a href="../projects.html">Projects</a><a href="../cv.html">CV</a><a href="../writings.html">Writings</a><a href="../reading.html">Reading</a><a href="../quotes.html">Quotes</a><a href="../puzzles.html">Puzzles</a><a href="../contact.html">Contact</a>
-</nav>
-
+<body data-mode="8,1">
+<!--
+  Hello, source reader. This site is hand-written HTML, one stylesheet and
+  about two hundred lines of JavaScript. Nothing is minified, so read away.
+  There are a few things here that the navigation does not mention.
+  The browser console has the first clue.
+-->
+<div class="page">
+<header class="rail">
+  <a class="name" href="/">Ojas Jain</a>
+  <nav aria-label="Sections">
+    <a href="/writing.html" aria-current="page">Writing</a>
+    <a href="/work.html">Work</a>
+    <a href="/cv.html">About</a>
+    <a href="/reading.html">Reading</a>
+    <a href="/puzzles.html">Puzzles</a>
+    <a href="/quotes.html">Quotes</a>
+    <a href="/contact.html">Contact</a>
+  </nav>
+  <figure class="plate">
+    <canvas tabindex="0" role="button" aria-label="Sand on a vibrating plate. Press to change the note." title="Sand settles where the plate stands still. Click for another note."></canvas>
+    <figcaption></figcaption>
+  </figure>
+  <button class="lamp" type="button">Lights off</button>
+</header>
+<main>
 <article>
 <h1>Training the Transformer</h1>
-<p class="post-date">July 5, 2026 · CME295, Lecture 4</p>
+<p class="post-date">July 5, 2026, CME295, Lecture 4</p>
 
 <h3>00:07:45 · LLM Training</h3>
 <p>In traditional ML, models were trained from scratch for a specific task, like spam detection, sentiment extraction or translation. The new paradigm of transfer learning changed this: we reuse a trained model to some degree and tune it for a task. The main idea is to train an LLM to understand language and then tune it for the end task. LLM training has two steps, pretraining and tuning. In pretraining we train the LLM to understand language, code and so on, producing a pretrained model. In tuning we adapt that pretrained model into, say, a spam-detection model, a sentiment-extraction model or a translation model.</p>
@@ -26,14 +48,14 @@
 <h3>Pretraining</h3>
 <p>Pretraining is the most expensive part of training. It takes a huge amount of data and trains the LLM to predict the next token, essentially using the entire internet as data.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-43.png" alt="Pretraining data examples: English and multilingual text, and code files">
+  <img class="shot" src="/images/l4-43.png" alt="Pretraining data examples: English and multilingual text, and code files">
   <figcaption>Pretraining data: web text, multilingual text and code.</figcaption>
 </figure>
 <p>The goal is to learn the patterns of language and code, the objective function is to predict the next token, and the data mixtures are web-scraped text (Common Crawl, Wikipedia) and code (GitHub, StackOverflow). The size is on the order of trillions of tokens: GPT-3 used around 300 billion tokens and LLaMA 3 around 15 trillion tokens during pretraining.</p>
 <p>FLOPs are floating-point operations. Training an LLM is on the order of 10<sup>25</sup> FLOPs, and the count is a function of the number of tokens, the number of parameters, and the architecture. For scale, a small neural network is around 10<sup>7</sup> FLOPs, a large RNN around 10<sup>14</sup>, and an LLM around 10<sup>25</sup>. FLOP/s, floating-point operations per second, is a measure of compute speed: a smartphone is around 10<sup>12</sup>, a computer around 10<sup>14</sup>, and a supercomputer around 10<sup>18</sup>.</p>
 <p>Then come the infamous scaling laws that Dario keeps referring to, roughly from 2019 to 2024. Bigger models tend to be more sample-efficient.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-44.png" alt="Scaling law plots: test loss versus compute, dataset size and parameters, each a power law">
+  <img class="shot" src="/images/l4-44.png" alt="Scaling law plots: test loss versus compute, dataset size and parameters, each a power law">
   <figcaption>Test loss follows power laws in compute, dataset size and parameters.</figcaption>
 </figure>
 <p>The fitted power laws in the scaling paper look like this:</p>
@@ -41,16 +63,16 @@
 <p class="fml">L(D) = (D / 5.4×10<sup>13</sup>)<sup>−0.095</sup></p>
 <p class="fml">L(N) = (N / 8.8×10<sup>13</sup>)<sup>−0.076</sup></p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-45.png" alt="Sample efficiency: bigger models reach a lower test loss with fewer tokens processed">
+  <img class="shot" src="/images/l4-45.png" alt="Sample efficiency: bigger models reach a lower test loss with fewer tokens processed">
   <figcaption>Bigger models reach a given loss with fewer tokens.</figcaption>
 </figure>
 <p>Given a certain amount of compute, how do you fix training-set size and model size optimally? The rule of thumb is that if the training-set size is about 20 times the model size, the compute is spent optimally.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-46.png" alt="Chinchilla compute-optimal frontier: training loss versus parameters, and parameters and tokens versus FLOPs">
+  <img class="shot" src="/images/l4-46.png" alt="Chinchilla compute-optimal frontier: training loss versus parameters, and parameters and tokens versus FLOPs">
   <figcaption>The compute-optimal frontier (Chinchilla): parameters and tokens versus FLOPs.</figcaption>
 </figure>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-47.png" alt="Table of compute-optimal parameters, FLOPs and tokens across budgets">
+  <img class="shot" src="/images/l4-47.png" alt="Table of compute-optimal parameters, FLOPs and tokens across budgets">
   <figcaption>Compute-optimal parameters and tokens across FLOP budgets.</figcaption>
 </figure>
 <p>For example, GPT-3 had 175 billion parameters but only 300 billion pretraining tokens, so it was really undertrained.</p>
@@ -63,21 +85,21 @@
 <p class="fml">v<sub>t+1</sub> ← β₂ v<sub>t</sub> + (1 − β₂) (∇L(θ<sub>t</sub>))²</p>
 <p>The bottleneck is memory.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-49.png" alt="GPU technical specifications table showing memory and compute limits">
+  <img class="shot" src="/images/l4-49.png" alt="GPU technical specifications table showing memory and compute limits">
   <figcaption>GPU technical specifications: memory and compute are the hard limits.</figcaption>
 </figure>
 <p>Data Parallelism (DP) distributes data across GPUs so the forward and backward passes can be done independently: it divides a batch of data across devices and keeps a copy of the model per device to compute activations, which reduces the memory tied to the batch size. To aggregate the gradient update there is some communication between the GPUs, which introduces communication costs and slows training.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-50.png" alt="Each GPU storing a full copy of parameters, gradients and optimizer state">
+  <img class="shot" src="/images/l4-50.png" alt="Each GPU storing a full copy of parameters, gradients and optimizer state">
   <figcaption>Each GPU holds parameters, gradients and optimizer state.</figcaption>
 </figure>
 <p>DP with ZeRO addresses the redundancy across devices. ZeRO is Zero Redundancy Optimization: instead of every GPU storing the same parameters, gradients and optimizer states, we shard or partition those quantities across GPUs. This leads to even more communication cost but decreases the memory load per GPU. The choice of variation depends on how sensitive you are to training time, how big your model is, and whether you are fine storing everything or not. ZeRO-1 shards the optimizer state, ZeRO-2 shards the optimizer state and the gradients, and ZeRO-3 shards the optimizer state, gradients and parameters.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-51.png" alt="ZeRO stage 1: the optimizer state sharded across GPUs">
+  <img class="shot" src="/images/l4-51.png" alt="ZeRO stage 1: the optimizer state sharded across GPUs">
   <figcaption>ZeRO-1: the optimizer state is sharded across GPUs.</figcaption>
 </figure>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-52.png" alt="ZeRO stage 2: optimizer state and gradients sharded across GPUs">
+  <img class="shot" src="/images/l4-52.png" alt="ZeRO stage 2: optimizer state and gradients sharded across GPUs">
   <figcaption>ZeRO-2: optimizer state and gradients are sharded.</figcaption>
 </figure>
 <p>The second method is model parallelism, which splits the model computation across several devices. The variations include tensor parallelism (cutting big matrix multiplications so that the memory they need is lower), pipeline parallelism (one GPU is responsible for a particular set of layers, since the forward pass involves several layers), sequence parallelism, context parallelism, and expert parallelism (for MoEs, putting different experts on different devices). These techniques reduce the memory required per GPU.</p>
@@ -87,22 +109,22 @@
 <p>The vanilla method takes Q and K from the slow, big HBM, performs the computation and writes it back to HBM, then takes the product from HBM, applies the softmax and writes it back, then takes that result and the value matrix, multiplies them and writes the result back. There are many reads and writes and a lot of data transfer, which becomes the bottleneck, with a lot of time spent just loading data from HBM.</p>
 <p>The first idea is to minimise reads and writes to HBM using tiling via SRAM, which makes the attention computation faster. The second idea is that sometimes it is better to recompute than to store: before, we stored S and P in HBM, and after, we recompute S and P with tiling via SRAM, which is also faster. This gives almost a 10x reduction in HBM reads and writes, even with higher gigaflops, and a smaller runtime too. Usually recomputing saves memory at the cost of runtime, but here the runtime is lower as well. Newer FlashAttention versions adapt to newer GPU structures to make better use of the new designs.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-53.png" alt="Table comparing standard attention and FlashAttention on GFLOPs, HBM reads/writes and runtime">
+  <img class="shot" src="/images/l4-53.png" alt="Table comparing standard attention and FlashAttention on GFLOPs, HBM reads/writes and runtime">
   <figcaption>Standard attention versus FlashAttention: far fewer HBM reads and writes, and lower runtime.</figcaption>
 </figure>
 
 <h3>00:52:00 · Precision of numbers and quantization</h3>
 <p>Compute speed depends on how the floating-point number is represented, so choosing the representation lets us save memory and compute faster.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-54.png" alt="A floating-point number broken into sign, exponent and mantissa">
+  <img class="shot" src="/images/l4-54.png" alt="A floating-point number broken into sign, exponent and mantissa">
   <figcaption>A floating-point number: sign, exponent (range) and mantissa (granularity).</figcaption>
 </figure>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-55.png" alt="Table of FP16, FP32, FP64 and BFloat16 sign, exponent and mantissa bit counts">
+  <img class="shot" src="/images/l4-55.png" alt="Table of FP16, FP32, FP64 and BFloat16 sign, exponent and mantissa bit counts">
   <figcaption>FP16, FP32, FP64 and BFloat16 differ in their exponent and mantissa bits.</figcaption>
 </figure>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-56.png" alt="GPU teraFLOPS by precision, showing lower precision runs faster">
+  <img class="shot" src="/images/l4-56.png" alt="GPU teraFLOPS by precision, showing lower precision runs faster">
   <figcaption>Lower-precision formats run much faster on the GPU's tensor cores.</figcaption>
 </figure>
 
@@ -115,22 +137,22 @@
 <h3>01:03:58 · Supervised Fine Tuning</h3>
 <p>The training pipeline goes from an initialised model, through pretraining, to a model with basic knowledge about language and code, then through finetuning, to a model tuned for specific tasks, then through preference tuning, to a model that does not misbehave as much.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-57.png" alt="A pretrained LLM continuing text with generic information rather than answering the question">
+  <img class="shot" src="/images/l4-57.png" alt="A pretrained LLM continuing text with generic information rather than answering the question">
   <figcaption>A pretrained model continues text rather than answering helpfully.</figcaption>
 </figure>
 <p>So we use finetuning to make the model helpful to us, or helpful for a specific use case, tuning the general language representation to the task of interest. Supervised fine-tuning, also called model finetuning, changes the model's behaviour by tuning its weights. The strategy is to collect pairs of inputs and outputs with the desired behaviour (the SFT data), and the goal is to train using the next-word-prediction objective given the input.</p>
 <p>The objective function, though the same in form, differs slightly from the pretraining task. In pretraining we start with a BOS token and fit the entire corpus, trying to predict the next token. But for a chatbot we want a helpful assistant and we do not want it to parrot what was said: it needs to start from the input and predict the next token onward, tuning the predicted distribution of the next token based on that input. SFT on instruction-following data is known as instruction tuning, because we want the model to answer instructions.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-58.png" alt="SFT input-output examples across tasks like story writing, list generation, poem creation and explanation">
+  <img class="shot" src="/images/l4-58.png" alt="SFT input-output examples across tasks like story writing, list generation, poem creation and explanation">
   <figcaption>SFT input-output pairs across tasks like story writing, lists, poems and explanations.</figcaption>
 </figure>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-59.png" alt="The objective applies from the input onward, over the assistant's tokens">
+  <img class="shot" src="/images/l4-59.png" alt="The objective applies from the input onward, over the assistant's tokens">
   <figcaption>The objective applies from the input onward (the highlighted part).</figcaption>
 </figure>
 <p>The data mixture can be both human-written and synthetic: assistant dialogues, synthetic instructions, math, reasoning, code, safety alignment and so on. Originally expert linguists wrote the answers, but these days we use already-trained LLMs to generate such synthetic data, with quality reviewed by LLMs or humans. We rely on the model's pretraining knowledge for it to generalise from the examples it sees during finetuning: for instance, it might have learned all kinds of poetry during pretraining, and can then learn something else during SFT and generalise. The amount of data needed is only thousands to millions of examples: GPT-3 had an SFT set of around 12 thousand and LLaMA 3 around 10 million, several orders of magnitude smaller than the pretraining data.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-60.png" alt="A pretrained and instruction-tuned LLM answering the question helpfully">
+  <img class="shot" src="/images/l4-60.png" alt="A pretrained and instruction-tuned LLM answering the question helpfully">
   <figcaption>After instruction tuning, the model answers the question helpfully.</figcaption>
 </figure>
 
@@ -141,7 +163,7 @@
 <h3>01:37:50 · Parameter Efficient Finetuning</h3>
 <p>The context is that SFT is resource-intensive and not everyone has big GPUs. The idea of Low-Rank Adaptation (LoRA) is to approximate a matrix with the product of two low-rank matrices.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-61.png" alt="LoRA: the weight matrix W equals the frozen W0 plus the product B times A">
+  <img class="shot" src="/images/l4-61.png" alt="LoRA: the weight matrix W equals the frozen W0 plus the product B times A">
   <figcaption>LoRA: W = W₀ + B·A, with B and A low-rank.</figcaption>
 </figure>
 <p class="fml">W = W<sub>0</sub> + B · A</p>
@@ -149,7 +171,7 @@
 
 <h3>How does LoRA work?</h3>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-62.png" alt="The low-rank factors A and B of rank r added to the frozen matrix W0">
+  <img class="shot" src="/images/l4-62.png" alt="The low-rank factors A and B of rank r added to the frozen matrix W0">
   <figcaption>The low-rank factors A and B, of rank r, are added to the frozen W₀.</figcaption>
 </figure>
 <p>LoRA fine-tuning optimizes over the full weight matrix, and A and B can be task-specific. In the original LoRA paper it was recommended to train only on attention, but it was later realised that putting LoRA on the feed-forward blocks is most effective. Empirically, LoRA needs a higher learning rate than full fine-tuning, about 10 times more, probably because of the small ranks of the LoRA matrices and the regions of space that need to be explored. LoRA also does worse with a large batch size compared to full fine-tuning; the training dynamics of a product of matrices differ from those of full matrices, which is a tentative explanation for the batch-size effect.</p>
@@ -157,20 +179,20 @@
 <h3>01:45:00 · QLoRA</h3>
 <p>The idea is to quantize all the frozen weights to relieve the memory bottleneck, while the computations are done in full precision.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-63.png" alt="QLoRA: W0 stored quantized while B and A are stored in full precision">
+  <img class="shot" src="/images/l4-63.png" alt="QLoRA: W0 stored quantized while B and A are stored in full precision">
   <figcaption>QLoRA: W₀ is stored quantized while B and A stay in full precision.</figcaption>
 </figure>
 <p>The trick is to use 4-bit Normal Float (NF4) to best split the space, which optimizes the bits used for encoding, so quantization is effectively done twice.</p>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-64.png" alt="NF4 placing cutoffs by normal quantiles versus INT8 using uniform cutoffs">
+  <img class="shot" src="/images/l4-64.png" alt="NF4 placing cutoffs by normal quantiles versus INT8 using uniform cutoffs">
   <figcaption>NF4 places its cutoffs by normal quantiles rather than uniformly like INT8.</figcaption>
 </figure>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-65.png" alt="Single quantization: weights go from FP32 to NF4">
+  <img class="shot" src="/images/l4-65.png" alt="Single quantization: weights go from FP32 to NF4">
   <figcaption>Single quantization: the weights go from FP32 to NF4.</figcaption>
 </figure>
 <figure class="diagram">
-  <img class="shot" src="../images/l4-66.png" alt="Double quantization: the quantization constants are themselves quantized">
+  <img class="shot" src="/images/l4-66.png" alt="Double quantization: the quantization constants are themselves quantized">
   <figcaption>Double quantization also quantizes the quantization constants.</figcaption>
 </figure>
 <p>The benefits are that the VRAM savings enable finetuning on smaller GPUs and faster, with a better trade-off between memory and quality. On orders of magnitude, results from LLaMA 65B showed about 16x VRAM savings during finetuning, and the double-quantization trick saved an extra 6% or so.</p>
@@ -178,20 +200,15 @@
 <h3>Sources</h3>
 <p>CME295, Lecture 4.</p>
 
-<p><a href="../notes.html">← Back to Notes</a></p>
 </article>
-
+</main>
 <footer>
-  <span class="social">
-    <a href="mailto:ojas.jain.25072003@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="currentColor"/></svg></a>
-    <a href="https://github.com/MaximusStupidus" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.014 2.898-.014 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"/></svg></a>
-    <a href="https://x.com/ozzajj" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg></a>
-    <a href="https://www.linkedin.com/in/ojas-jain-iit" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z" fill="currentColor"/></svg></a>
-  </span>
-  <span class="visits" hidden><span class="visits-count"></span> visits</span>
+  <span class="links"><a href="mailto:ojas.jain.25072003@gmail.com">Email</a><a href="https://github.com/MaximusStupidus">GitHub</a><a href="https://x.com/ozzajj">X</a><a href="https://www.linkedin.com/in/ojas-jain-iit">LinkedIn</a></span>
+  <span class="visits" hidden></span>
+  <a class="trap" href="https://ojas-visit-counter.ojas-lucifer.workers.dev/trap" rel="nofollow noopener" tabindex="-1" aria-hidden="true">A link for crawlers. People should not follow it.</a>
 </footer>
-
-<script src="/counter.js?v=1" defer></script>
-
+</div>
+<script src="/site.js?v=6" defer></script>
+<script src="/counter.js?v=6" defer></script>
 </body>
 </html>

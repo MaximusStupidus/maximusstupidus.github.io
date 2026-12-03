@@ -1,107 +1,64 @@
-# Personal site
+# jainojas.com
 
-Plain, hand-written static HTML in the spirit of paulgraham.com, set in
-Montserrat. No build step, no dependencies, nothing to install.
+Hand-written static HTML, one stylesheet, about two hundred lines of
+JavaScript. No framework and nothing to install. Served by GitHub Pages
+from `main`, with Cloudflare in front.
 
 ## Files
 
 ```
-index.html          Homepage: name, intro, links to each section, contact
-projects.html       Projects
-cv.html             CV
-essays.html         List of essays (newest first)
-reading.html        Bookshelf
-quotes.html         Favourite quotes
-puzzles.html        Interesting math puzzles (click-to-reveal solutions)
-contact.html        Contact + a mailto form
-posts/              One HTML file per essay
-_template-post.html Copy this to start a new essay
-favicon.svg         The tab icon (a black circle)
-style.css           The whole site's styling — edit here, changes everywhere
+index.html      Home: who I am, recent writing, some of the work
+writing.html    Every essay, note and poem, by date
+work.html       Everything built, with what did not work
+cv.html         About: the plain record
+reading.html    Books and essays
+puzzles.html    Math puzzles with click-to-reveal solutions
+quotes.html     Quotes
+contact.html    A mailto form
+posts/          One file per essay
+notes/          One file per technical note
+poems/          One file per poem
+404.html        Shown for any address that does not exist
+1729.html       Not linked from anywhere. See the browser console.
+style.css       All the styling
+site.js         The sand plate, the light switch, the hidden things
+counter.js      Writes the visit count into the footer
+counter/        The Cloudflare Worker behind the visit count
+tools/stamp.py  Keeps the head, rail and footer identical on every page
 ```
 
-## Editing content
+Old addresses (`projects.html`, `writings.html`, `essays.html`, `notes.html`
+and so on) are small redirect files, so old links still work.
 
-Open any `.html` file and replace the text in `[square brackets]`. The
-`#` placeholder links (GitHub / X / LinkedIn in the footers) need your real
-URLs. The footer is repeated on each page — update it everywhere, or change
-the markup once and copy it across.
+## Changing the navigation or footer
+
+Edit `NAV`, `RAIL` or `FOOT` in `tools/stamp.py`, then run:
+
+```
+python3 tools/stamp.py
+```
+
+It rewrites the shared parts of every page and leaves each page's own
+content (everything inside `<main>`) alone. Bump `VERSION` there when
+`style.css` or `site.js` change, so browsers fetch the new copy.
 
 ## Adding an essay
 
-1. Copy `_template-post.html` into `posts/`, e.g.
-   `posts/2026-06-15-my-essay.html`.
-2. Fill in the title, date, and paragraphs.
-3. Add one line near the top of the list in `essays.html`:
-   ```html
-   <div class="entry">
-     <a href="posts/2026-06-15-my-essay.html">My essay title</a>
-     <span class="date">— 2026-06-15</span>
-   </div>
-   ```
+1. Copy `_template-post.html` to `posts/my-essay.html` and write it.
+2. Run `python3 tools/stamp.py`.
+3. Add one line to the list in `writing.html` (and `index.html` if it
+   should show on the home page).
 
-## Visitor counter (self-hosted)
+## Previewing
 
-The footer shows a live total visit count from our own backend — a tiny
-Cloudflare Worker + KV store, no third-party analytics. The Worker code and
-deploy steps live in [`counter/`](counter/).
-
-- **Endpoint:** `https://ojas-visit-counter.ojas-lucifer.workers.dev/`
-  (`GET /` increments and returns `{count}`, `GET /?peek=1` reads without
-  incrementing).
-- Each page's footer fetches it; the `.visits` span reveals itself once a
-  count comes back. If the fetch fails (offline, etc.) it just stays hidden.
-- To change/redeploy the Worker, see `counter/README.md`. To reset the count:
-  `cd counter && npx wrangler kv key put count 0 --binding=COUNTER --remote`.
-
-Note: the count only moves on a live URL — opening the files locally still
-fires the fetch, but you'll usually want to watch it on the deployed site.
-
-## Contact form
-
-`contact.html` has a plain `mailto:` form: submitting it opens the visitor's
-own email app with the message pre-filled to your address. No backend, no
-third party. To change the destination, edit the `action="mailto:..."` on the
-`<form>` (and the email link in the paragraph above it).
-
-## Adding a math puzzle
-
-In `puzzles.html`, copy this block and fill it in (the `<details>` gives the
-click-to-reveal; no JavaScript involved):
-
-```html
-<h2>N. Puzzle title</h2>
-<p>The question...</p>
-<!-- optional: <figure class="diagram"><svg ...>...</svg><figcaption>...</figcaption></figure> -->
-<details>
-  <summary>Show solution</summary>
-  <div class="solution"><p>The solution...</p></div>
-</details>
+```
+python3 -m http.server 8000
 ```
 
-Diagrams are hand-written inline `<svg>` — no libraries. Use `.fml` for small
-formulae and `<sub>`/`<sup>` for subscripts/superscripts.
+then open http://localhost:8000. The visit count will not show locally
+because the Worker only answers jainojas.com.
 
-## Changing the look
+## The visit counter
 
-Everything visual lives in `style.css`. To swap the font, change the
-`font-family` line in `body` and the Google Fonts `<link>` in each page's
-`<head>`.
-
-## Viewing locally
-
-Just open `index.html` in a browser — relative links between pages work from
-the filesystem. (Montserrat loads from Google Fonts, so the font needs an
-internet connection; everything else works offline.)
-
-## Deploying
-
-Because it's plain static files with relative links, it works on any static
-host as-is. Easiest path — **GitHub Pages**:
-
-1. Push this folder to a GitHub repo.
-2. Repo → Settings → Pages → Source: `main` branch, `/ (root)`.
-3. Your site is live at `https://<username>.github.io/<repo>/`.
-
-Alternatives: drag the folder onto [Netlify Drop](https://app.netlify.com/drop),
-or any host that serves files.
+`counter/worker.js` counts people and bots separately and keeps a
+per-country tally. Deploy with `cd counter && npx wrangler deploy`.

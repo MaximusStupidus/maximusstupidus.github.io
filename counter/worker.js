@@ -1,18 +1,24 @@
 /*
- * Visit counter — Cloudflare Worker.
+ * Visit counter - Cloudflare Worker.
  *
- * Tracks a total visit count plus a per-country breakdown (from Cloudflare's
- * request.cf.country) in a KV namespace (bound as COUNTER), returning:
- *   { "count": 1234, "countries": { "IN": 900, "US": 300, ... } }
+ * Keeps, in a KV namespace bound as COUNTER:
+ *   count      visits by people (anything that does not look like a bot)
+ *   countries  { "IN": 900, "US": 300, ... } for those visits
+ *   bots       visits by things that are not people
+ *   botkinds   { "Googlebot": 12, "trap": 4, ... }
  *
- *   GET /          increment (total + visitor's country), then return
- *   GET /?peek=1   return current values WITHOUT incrementing
+ *   GET /          count this visit, then return the totals
+ *   GET /?peek=1   return the totals without counting
+ *   GET /trap      count one bot. Every page carries an invisible link here
+ *                  that people never see and crawlers follow.
  *
- * CORS is locked to the site origin(s) listed in ALLOW_ORIGINS.
+ * A visit is a bot if its User-Agent says so (crawlers, headless browsers,
+ * scripts, AI fetchers) or if it walks into the trap. A browser driven by a
+ * script that hides both still counts as a person; this is a personal site,
+ * not a fraud system.
  *
- * Note: KV is eventually consistent and not transactional, so two visits
- * landing in the same instant can occasionally share a number (slight
- * undercount under heavy concurrent load). Fine for a personal site.
+ * KV is eventually consistent and not transactional, so two visits in the
+ * same instant can share a number. Fine here.
  */
 
 const ALLOW_ORIGINS = [
@@ -20,6 +26,28 @@ const ALLOW_ORIGINS = [
   "https://www.jainojas.com",
   "https://maximusstupidus.github.io",
 ];
+
+// Named first so the breakdown is readable; the generic words catch the rest.
+const BOT_NAMES = [
+  "Googlebot", "Bingbot", "GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User",
+  "anthropic-ai", "PerplexityBot", "Perplexity-User", "CCBot", "Bytespider", "Amazonbot",
+  "Applebot", "DuckDuckBot", "YandexBot", "Baiduspider", "AhrefsBot", "SemrushBot", "MJ12bot",
+  "DotBot", "PetalBot", "facebookexternalhit", "meta-externalagent", "Twitterbot", "LinkedInBot",
+  "Slackbot", "TelegramBot", "WhatsApp", "Discordbot", "HeadlessChrome", "PhantomJS",
+  "Lighthouse", "PageSpeed", "UptimeRobot", "Pingdom",
+];
+const BOT_GENERIC = /bot\b|bot\/|crawl|spider|slurp|scrape|fetch|preview|monitor|headless|python-requests|python-urllib|aiohttp|httpx|curl\/|wget\/|go-http-client|okhttp|java\/|libwww|node-fetch|axios|undici|playwright|puppeteer|selenium/i;
+
+function botKind(ua) {
+  if (!ua) return "no user agent";
+  const low = ua.toLowerCase();
+  for (const name of BOT_NAMES) if (low.includes(name.toLowerCase())) return name;
+  return BOT_GENERIC.test(ua) ? "other" : null;
+}
+
+async function readJSON(env, key) {
+  try { return JSON.parse((await env.COUNTER.get(key)) || "{}"); } catch (e) { return {}; }
+}
 
 export default {
   async fetch(request, env) {
@@ -31,31 +59,38 @@ export default {
       "Vary": "Origin",
       "Cache-Control": "no-store",
     };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: cors });
-    }
-
-    const peek = new URL(request.url).searchParams.has("peek");
+    const url = new URL(request.url);
+    const peek = url.searchParams.has("peek");
+    const trap = url.pathname === "/trap";
 
     let count = parseInt(await env.COUNTER.get("count"), 10) || 0;
-    let countries = {};
-    try {
-      countries = JSON.parse((await env.COUNTER.get("countries")) || "{}");
-    } catch (e) {
-      countries = {};
-    }
+    let bots = parseInt(await env.COUNTER.get("bots"), 10) || 0;
+    const countries = await readJSON(env, "countries");
 
     if (!peek) {
-      count += 1;
-      const cc = request.cf && request.cf.country ? request.cf.country : "XX";
-      countries[cc] = (countries[cc] || 0) + 1;
-      await env.COUNTER.put("count", String(count));
-      await env.COUNTER.put("countries", JSON.stringify(countries));
+      const kind = trap ? "trap" : botKind(request.headers.get("User-Agent"));
+      if (kind) {
+        const kinds = await readJSON(env, "botkinds");
+        bots += 1;
+        kinds[kind] = (kinds[kind] || 0) + 1;
+        await env.COUNTER.put("bots", String(bots));
+        await env.COUNTER.put("botkinds", JSON.stringify(kinds));
+      } else {
+        count += 1;
+        const cc = request.cf && request.cf.country ? request.cf.country : "XX";
+        countries[cc] = (countries[cc] || 0) + 1;
+        await env.COUNTER.put("count", String(count));
+        await env.COUNTER.put("countries", JSON.stringify(countries));
+      }
     }
 
-    return new Response(JSON.stringify({ count, countries }), {
-      headers: { ...cors, "Content-Type": "application/json" },
-    });
+    if (trap) {
+      return new Response("Counted. Hello, bot.\n", { headers: { ...cors, "Content-Type": "text/plain" } });
+    }
+    const body = { count, countries, bots };
+    if (url.searchParams.has("kinds")) body.botkinds = await readJSON(env, "botkinds");
+    return new Response(JSON.stringify(body), { headers: { ...cors, "Content-Type": "application/json" } });
   },
 };
