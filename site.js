@@ -100,7 +100,13 @@
     plate.alpha = 0.13;
     plate.size();
     ring(want[0], want[1]);
-    if (note) note.addEventListener("click", function () { var p = pickMode([plate.m, plate.n]); ring(p[0], p[1]); });
+    var rang = false; try { rang = localStorage.getItem("rang") === "1"; } catch (e) {}
+    if (note && !rang) { note.classList.add("fresh"); say(want[0], want[1]); }
+    if (note) note.addEventListener("click", function () {
+      var p = pickMode([plate.m, plate.n]);
+      if (note.classList.contains("fresh")) { note.classList.remove("fresh"); try { localStorage.setItem("rang", "1"); } catch (e) {} }
+      ring(p[0], p[1]);
+    });
     var t = 0;
     window.addEventListener("resize", function () {
       clearTimeout(t); t = setTimeout(function () { plate.size(); plate.draw(); }, 150);
