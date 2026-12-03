@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {"counter", "tools", ".git", "node_modules"}
-VERSION = "10"
+VERSION = "11"
 
 NAV = [("Writing", "/writing.html"), ("Work", "/work.html"), ("About", "/cv.html"),
        ("Reading", "/reading.html"), ("Puzzles", "/puzzles.html"),

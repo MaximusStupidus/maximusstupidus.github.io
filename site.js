@@ -170,4 +170,44 @@
       "What was the number? Put it after the slash: " + location.origin + "/<number>"
     );
   }
+
+  // ---- links: outside links open in a new tab, and show a picture of the page on hover ----
+  var outside = [].filter.call(doc.querySelectorAll('a[href^="http"]'), function (a) { return a.host !== location.host; });
+  outside.forEach(function (a) { a.target = "_blank"; a.rel = (a.rel ? a.rel + " " : "") + "noopener"; });
+  if (window.matchMedia && window.matchMedia("(hover: hover)").matches && window.fetch) {
+    var shots = null, card = null, timer = 0;
+    fetch("/previews.json").then(function (r) { return r.json(); }).then(function (j) { shots = j; }).catch(function () {});
+    function hide() { clearTimeout(timer); if (card) card.hidden = true; }
+    function show(a, src, caption) {
+      if (!card) {
+        card = doc.createElement("div"); card.className = "peek"; card.setAttribute("aria-hidden", "true");
+        card.innerHTML = "<img alt=''><span></span>"; doc.body.appendChild(card);
+      }
+      var img = card.firstChild, r = a.getBoundingClientRect(), w = 360;
+      img.hidden = !src; if (src) img.src = src;
+      card.lastChild.textContent = caption;
+      card.hidden = false;
+      var left = Math.max(12, Math.min(r.left, window.innerWidth - w - 12));
+      var below = r.bottom + 10, h = card.offsetHeight;
+      card.style.left = left + "px";
+      card.style.top = (below + h > window.innerHeight - 8 && r.top - h - 10 > 0 ? r.top - h - 10 : below) + "px";
+    }
+    outside.forEach(function (a) {
+      if (!a.closest("main")) return;
+      a.addEventListener("mouseenter", function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var host = a.host.replace(/^www\./, "");
+          if (shots && shots[a.href]) return show(a, shots[a.href], host);
+          var m = a.href.match(/^https:\/\/en\.wikipedia\.org\/wiki\/([^#?]+)/);
+          if (!m) return;
+          fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + m[1]).then(function (r) { return r.json(); }).then(function (d) {
+            if (a.matches(":hover")) show(a, d.thumbnail && d.thumbnail.source, d.extract || host);
+          }).catch(function () {});
+        }, 220);
+      });
+      a.addEventListener("mouseleave", hide);
+    });
+    window.addEventListener("scroll", hide, { passive: true });
+  }
 })();
