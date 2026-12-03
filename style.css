@@ -88,10 +88,10 @@ canvas.sand { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -
 .note.fresh { color: var(--link); border-color: var(--link); }
 .note.fresh::before, .note.fresh::after {
   content: ""; position: absolute; inset: -1px; border-radius: 6px; border: 1.5px solid var(--link);
-  opacity: 0; pointer-events: none; animation: ring 2.6s ease-out infinite;
+  opacity: 0; pointer-events: none; animation: ring 1.2s ease-out infinite;
 }
-.note.fresh::after { animation-delay: .5s; }
-@keyframes ring { 0% { transform: scale(1); opacity: .7; } 55%, 100% { transform: scale(1.9); opacity: 0; } }
+.note.fresh::after { animation-delay: .3s; }
+@keyframes ring { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
 .note:active { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .note.fresh::before, .note.fresh::after { animation: none; } }
 .note canvas { width: 30px; height: 30px; display: block; border-radius: 4px; }
